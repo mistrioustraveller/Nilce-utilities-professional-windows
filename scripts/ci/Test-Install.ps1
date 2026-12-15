@@ -43,8 +43,9 @@ try {
 
   # ---- functional smoke test: real scan on this machine, no UI ----
   $smokeDir = Join-Path $ReportDir 'smoke'
-  $sp = Start-Process -FilePath $exe -ArgumentList "--smoke-test `"$smokeDir`"" -Wait -PassThru
-  Check 'Headless smoke test (real Quick Scan) exit code is 0' ($sp.ExitCode -eq 0) "exit=$($sp.ExitCode)"
+  $sp = Start-Process -FilePath $exe -ArgumentList "--smoke-test `"$smokeDir`"" -PassThru
+  if (-not $sp.WaitForExit(120000)) { $sp.Kill(); Write-Host 'Smoke test timed out after 120s' }
+  Check 'Headless smoke test (real Quick Scan) exit code is 0' ($sp.HasExited -and $sp.ExitCode -eq 0) "exited=$($sp.HasExited) exit=$($sp.ExitCode)"
   $html = @(Get-ChildItem $smokeDir -Filter *.html -ErrorAction SilentlyContinue)
   $json = @(Get-ChildItem $smokeDir -Filter *.json -ErrorAction SilentlyContinue)
   Check 'Smoke test wrote HTML and JSON reports' (($html.Count -ge 1) -and ($json.Count -ge 1)) "html=$($html.Count) json=$($json.Count)"

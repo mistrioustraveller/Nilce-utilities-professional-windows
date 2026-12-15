@@ -58,6 +58,7 @@ jobs:
 
       - name: Install, verify, smoke test, uninstall
         shell: pwsh
+        timeout-minutes: 12
         run: ./scripts/ci/Test-Install.ps1 -Installer artifacts\installer\NILCE_Professional_Setup.exe -ReportDir artifacts\install-report
 
       - name: Checksum

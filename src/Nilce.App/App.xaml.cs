@@ -17,7 +17,7 @@ public partial class App : Application
             // Headless self-test used by the installer pipeline: real scan, report written, exit code reports success.
             string dir = smoke + 1 < args.Length ? args[smoke + 1] : Path.Combine(Path.GetTempPath(), "nilce-smoke");
             int code;
-            try { code = ViewModels.MainViewModel.RunHeadlessSmokeTestAsync(dir).GetAwaiter().GetResult(); }
+            try { code = Task.Run(() => ViewModels.MainViewModel.RunHeadlessSmokeTestAsync(dir)).GetAwaiter().GetResult(); // off the UI context to avoid a dispatcher deadlock }
             catch (Exception ex) { Log.Error("Smoke test failed", ex); code = 1; }
             Shutdown(code);
             return;
