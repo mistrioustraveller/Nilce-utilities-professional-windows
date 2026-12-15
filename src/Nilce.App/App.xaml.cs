@@ -33,6 +33,21 @@ public partial class App : Application
             return;
         }
 
+        int shots = Array.FindIndex(args, a => a.Equals("--screenshots", StringComparison.OrdinalIgnoreCase));
+        if (shots >= 0 && shots + 1 < args.Length)
+        {
+            base.OnStartup(e);
+            var win = new MainWindow { Width = 1280, Height = 800, WindowStartupLocation = WindowStartupLocation.Manual, Left = 0, Top = 0 };
+            win.Show();
+            string outDir = args[shots + 1];
+            _ = win.CaptureScreensAsync(outDir).ContinueWith(t =>
+            {
+                if (t.IsFaulted) Log.Error("Screenshot capture failed", t.Exception);
+                Dispatcher.Invoke(() => Shutdown(t.IsFaulted ? 1 : 0));
+            });
+            return;
+        }
+
         _singleInstance = new Mutex(true, @"Local\NILCE.Professional.SingleInstance", out bool isFirst);
         if (!isFirst)
         {

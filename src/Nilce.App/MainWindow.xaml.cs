@@ -35,4 +35,38 @@ public partial class MainWindow : Window
         NavScan.IsChecked = true;
         if (_vm.StartScanCommand.CanExecute(null)) _vm.StartScanCommand.Execute(null);
     }
+
+    /// <summary>CI/documentation helper: shows each screen in turn and saves a PNG of the real window.</summary>
+    public async Task CaptureScreensAsync(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        await Task.Delay(4000);
+        var navs = new List<System.Windows.Controls.RadioButton>();
+        void Walk(DependencyObject o)
+        {
+            for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(o); i++)
+            {
+                var c = System.Windows.Media.VisualTreeHelper.GetChild(o, i);
+                if (c is System.Windows.Controls.RadioButton rb && rb.GroupName == "nav") navs.Add(rb);
+                Walk(c);
+            }
+        }
+        Walk(this);
+        int n = 0;
+        foreach (var rb in navs)
+        {
+            rb.IsChecked = true;
+            if (rb == NavScan) { OnScanFromOverview(this, new RoutedEventArgs()); }
+            await Task.Delay(rb == NavScan ? 30000 : 3500);
+            UpdateLayout();
+            int w = (int)ActualWidth, h = (int)ActualHeight;
+            var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap(w, h, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+            bmp.Render((System.Windows.Media.Visual)Content);
+            var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
+            string name = new string(rb.Content?.ToString()?.Where(char.IsLetterOrDigit).ToArray() ?? Array.Empty<char>());
+            using var fs = File.Create(Path.Combine(dir, $"{++n:00}-{name}.png"));
+            enc.Save(fs);
+        }
+    }
 }

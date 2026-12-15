@@ -61,6 +61,21 @@ jobs:
         timeout-minutes: 12
         run: ./scripts/ci/Test-Install.ps1 -Installer artifacts\installer\NILCE_Professional_Setup.exe -ReportDir artifacts\install-report
 
+      - name: Capture real screenshots of every screen
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          $dir = "$PWD\artifacts\screenshots"
+          $p = Start-Process -FilePath "$PWD\artifacts\publish\NILCE.exe" -ArgumentList "--screenshots `"$dir`"" -PassThru
+          if (-not $p.WaitForExit(360000)) { $p.Kill() }
+          Get-ChildItem $dir -ErrorAction SilentlyContinue | ForEach-Object {
+            Write-Host "SHOT-BEGIN $($_.Name)"
+            $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))
+            for ($i = 0; $i -lt $b.Length; $i += 3000) { Write-Host ("SHOT " + $b.Substring($i, [Math]::Min(3000, $b.Length - $i))) }
+            Write-Host "SHOT-END"
+          }
+
       - name: Checksum
         if: success()
         shell: pwsh
@@ -92,4 +107,5 @@ jobs:
           path: |
             artifacts/test-results
             artifacts/install-report
+            artifacts/screenshots
           if-no-files-found: warn
