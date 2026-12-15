@@ -24,11 +24,19 @@ public partial class MainWindow : Window
             {
                 "nav:processes" => NavProcesses, "nav:startup" => NavStartup, "nav:cleanup" => NavCleanup, "nav:repair" => NavRepair,
                 "nav:network" => NavNetwork, "nav:security" => NavSecurity, "nav:threat" => NavThreat, "nav:performance" => NavPerformance,
-                "nav:hardware" => NavHardware, "nav:apps" => NavApps, "nav:files" => NavFiles, _ => null,
+                "nav:hardware" => NavHardware, "nav:deepscan" => NavDeep, "nav:optimize" => NavOptimize, "nav:apps" => NavApps, "nav:files" => NavFiles, _ => null,
             };
             if (target is not null) target.IsChecked = true;
         });
     }
+
+    private void OnDeepScanFromOverview(object sender, RoutedEventArgs e)
+    {
+        NavDeep.IsChecked = true;
+        _ = DeepScan.RunScanAsync(new Nilce.Windows.Modules.DeepScanOptions());
+    }
+
+    private void OnOptimizeFromOverview(object sender, RoutedEventArgs e) => NavOptimize.IsChecked = true;
 
     private void OnScanFromOverview(object sender, RoutedEventArgs e)
     {
@@ -57,6 +65,8 @@ public partial class MainWindow : Window
         {
             rb.IsChecked = true;
             if (rb == NavScan) { OnScanFromOverview(this, new RoutedEventArgs()); }
+            if (rb == NavDeep) await DeepScan.RunScanAsync(new Nilce.Windows.Modules.DeepScanOptions(IncludeLongChecks: false, IncludeDefenderScan: false));
+            if (rb == NavOptimize) await Optimize.RunAllNoPromptAsync();
             await Task.Delay(rb == NavScan ? 30000 : 3500);
             UpdateLayout();
             int w = (int)ActualWidth, h = (int)ActualHeight;

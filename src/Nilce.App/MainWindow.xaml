@@ -44,6 +44,8 @@
                 </StackPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
                     <RadioButton x:Name="NavOverview" Style="{StaticResource NavButton}" IsChecked="True" GroupName="nav" Content="Overview"/>
+                    <RadioButton x:Name="NavDeep" Style="{StaticResource NavButton}" GroupName="nav" Content="Deep Scan"/>
+                    <RadioButton x:Name="NavOptimize" Style="{StaticResource NavButton}" GroupName="nav" Content="Optimize PC"/>
                     <RadioButton x:Name="NavScan" Style="{StaticResource NavButton}" GroupName="nav" Content="Smart Scan"/>
                     <RadioButton x:Name="NavRepair" Style="{StaticResource NavButton}" GroupName="nav" Content="Windows Repair"/>
                     <RadioButton x:Name="NavCleanup" Style="{StaticResource NavButton}" GroupName="nav" Content="Junk Cleanup"/>
@@ -76,6 +78,12 @@
                     </StackPanel>
                 </DockPanel>
 
+                <Border Style="{StaticResource Card}" Margin="0,0,0,2">
+                    <UniformGrid Columns="2">
+                        <Button Content="DEEP SCAN: find and fix every problem" Style="{StaticResource PrimaryButton}" Click="OnDeepScanFromOverview" Height="64" FontSize="16" Margin="0,0,8,0"/>
+                        <Button Content="OPTIMIZE PC: CPU, RAM, disks, system" Style="{StaticResource PrimaryButton}" Click="OnOptimizeFromOverview" Height="64" FontSize="16" Margin="8,0,0,0"/>
+                    </UniformGrid>
+                </Border>
                 <UniformGrid Columns="2">
                     <Border Style="{StaticResource Card}">
                         <StackPanel Orientation="Horizontal">
@@ -194,6 +202,8 @@
         <views:StartupView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavStartup, Converter={StaticResource BoolVis}}"/>
         <views:AppsView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavApps, Converter={StaticResource BoolVis}}"/>
         <views:HardwareView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavHardware, Converter={StaticResource BoolVis}}"/>
+        <views:DeepScanView x:Name="DeepScan" Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavDeep, Converter={StaticResource BoolVis}}"/>
+        <views:OptimizeView x:Name="Optimize" Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavOptimize, Converter={StaticResource BoolVis}}"/>
         <views:FilesView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavFiles, Converter={StaticResource BoolVis}}"/>
         <views:PerformanceView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavPerformance, Converter={StaticResource BoolVis}}"/>
         <views:SecurityView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavSecurity, Converter={StaticResource BoolVis}}"/>

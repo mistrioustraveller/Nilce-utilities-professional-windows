@@ -5,6 +5,7 @@
         <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,12,0,10" Padding="14,10">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Advice for my PC" Style="{StaticResource PrimaryButton}" Padding="12,6" FontSize="12" Click="OnAdvice" Margin="0,0,8,0"/>
                     <Button Content="Analyse screenshot..." Style="{StaticResource SecondaryButton}" Padding="12,6" FontSize="12" Click="OnPickImage" Margin="0,0,8,0"/>
                     <Button Content="Capture my screen..." Style="{StaticResource SecondaryButton}" Padding="12,6" FontSize="12" Click="OnCapture"/>
                 </StackPanel>

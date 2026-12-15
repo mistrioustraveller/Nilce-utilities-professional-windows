@@ -292,3 +292,77 @@ public class AssistantTests
         Assert.Null(await client.ChatAsync("x", "q", "facts", null, CancellationToken.None));
     }
 }
+
+public class DeepScanTests
+{
+    private static Nilce.Core.Scanning.Finding F(string id, Nilce.Core.Scanning.Severity s, string title = "t") => new(id, Nilce.Core.Scanning.ScanCategory.Security, s, title, "d");
+
+    [Fact]
+    public void Healthy_and_information_findings_get_no_proposal()
+    {
+        var l = Nilce.Core.DeepScan.ProposalBuilder.ForAll(new[] { F("storage.space", Nilce.Core.Scanning.Severity.Healthy), F("memory.top", Nilce.Core.Scanning.Severity.Information) });
+        Assert.Empty(l);
+    }
+
+    [Fact]
+    public void Every_problem_gets_a_proposal_ordered_by_severity()
+    {
+        var l = Nilce.Core.DeepScan.ProposalBuilder.ForAll(new[]
+        {
+            F("storage.temp", Nilce.Core.Scanning.Severity.OptimizationAvailable), F("security.defender", Nilce.Core.Scanning.Severity.Critical, "Real-time protection is off"),
+            F("whatever", Nilce.Core.Scanning.Severity.AttentionRequired), F("hardware.disk", Nilce.Core.Scanning.Severity.Unknown),
+        });
+        Assert.Equal(4, l.Count);
+        Assert.Equal(Nilce.Core.Scanning.Severity.Critical, l[0].Severity);
+        Assert.All(l, p => Assert.False(string.IsNullOrWhiteSpace(p.ProposedFix)));
+        Assert.Equal(Nilce.Core.DeepScan.FixKind.Cleanup, l.First(p => p.CheckId == "storage.temp").Kind);
+    }
+
+    [Fact]
+    public void Unknown_is_never_turned_into_a_fake_fix()
+    {
+        var p = Nilce.Core.DeepScan.ProposalBuilder.For(F("hardware.disk", Nilce.Core.Scanning.Severity.Unknown));
+        Assert.Equal(Nilce.Core.DeepScan.FixKind.Manual, p.Kind);
+    }
+
+    [Fact]
+    public void Malware_finding_is_handed_to_defender()
+    {
+        var p = Nilce.Core.DeepScan.ProposalBuilder.For(F("deep.malware", Nilce.Core.Scanning.Severity.Critical));
+        Assert.Equal("defender:full", p.ActionId);
+    }
+
+    [Fact]
+    public void Report_contains_every_problem_and_the_not_run_list_and_is_saved()
+    {
+        var scan = new Nilce.Core.Scanning.ScanResult(Nilce.Core.Scanning.ScanMode.Complete, DateTime.Now, TimeSpan.FromMinutes(2), false, 5, 6,
+            new[] { F("deep.malware", Nilce.Core.Scanning.Severity.Critical, "Threat <b>found</b>") });
+        var r = new Nilce.Core.DeepScan.DeepScanResult("1.0", DateTime.Now, null, scan, Nilce.Core.DeepScan.ProposalBuilder.ForAll(scan.Findings), new[] { "chkdsk: needs administrator" });
+        string dir = Path.Combine(Path.GetTempPath(), "nilce-ds-" + Guid.NewGuid().ToString("N"));
+        string html = Nilce.Core.DeepScan.DeepScanReport.Save(r, dir);
+        Assert.True(File.Exists(html)); Assert.True(File.Exists(html[..^5] + ".txt")); Assert.True(File.Exists(html[..^5] + ".json"));
+        string text = File.ReadAllText(html[..^5] + ".txt");
+        Assert.Contains("Threat <b>found</b>", text); Assert.Contains("NOT RUN", text);
+        Assert.DoesNotContain("<b>found</b>", File.ReadAllText(html)); // HTML is encoded
+        Directory.Delete(dir, true);
+    }
+
+    [Theory]
+    [InlineData(0, "The operation completed successfully.", Nilce.Core.Repair.RepairVerdict.Succeeded)]
+    [InlineData(0, "", Nilce.Core.Repair.RepairVerdict.SucceededWithWarnings)]
+    [InlineData(5, "Access denied", Nilce.Core.Repair.RepairVerdict.Failed)]
+    public void Defrag_output_is_judged_honestly(int exit, string output, Nilce.Core.Repair.RepairVerdict expected)
+        => Assert.Equal(expected, Nilce.Core.Optimize.OptimizeAssess.AssessDefrag(new(exit, output, TimeSpan.FromSeconds(1), false, false)).Verdict);
+}
+
+public class AdvisorTests
+{
+    [Fact]
+    public void Advice_without_data_still_gives_general_habits_and_labels_them()
+    {
+        var tips = Nilce.Core.Ai.Advisor.Tips(new Nilce.Core.Ai.AssistantContext());
+        Assert.Contains(tips, t => !t.FromMeasurement);
+        string text = Nilce.Core.Ai.Advisor.Format(tips);
+        Assert.Contains("not measured", text);
+    }
+}

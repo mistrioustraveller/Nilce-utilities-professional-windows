@@ -12,7 +12,7 @@ permissions:
 jobs:
   build:
     runs-on: windows-2022
-    timeout-minutes: 45
+    timeout-minutes: 80
     env:
       DOTNET_NOLOGO: 1
       DOTNET_CLI_TELEMETRY_OPTOUT: 1
@@ -58,17 +58,17 @@ jobs:
 
       - name: Install, verify, smoke test, uninstall
         shell: pwsh
-        timeout-minutes: 12
+        timeout-minutes: 35
         run: ./scripts/ci/Test-Install.ps1 -Installer artifacts\installer\NILCE_Professional_Setup.exe -ReportDir artifacts\install-report
 
       - name: Capture real screenshots of every screen
         shell: pwsh
         continue-on-error: true
-        timeout-minutes: 8
+        timeout-minutes: 25
         run: |
           $dir = "$PWD\artifacts\screenshots"
           $p = Start-Process -FilePath "$PWD\artifacts\publish\NILCE.exe" -ArgumentList "--screenshots `"$dir`"" -PassThru
-          if (-not $p.WaitForExit(360000)) { $p.Kill() }
+          if (-not $p.WaitForExit(1380000)) { $p.Kill() }
           Get-ChildItem $dir -ErrorAction SilentlyContinue | ForEach-Object {
             Write-Host "SHOT-BEGIN $($_.Name)"
             $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))

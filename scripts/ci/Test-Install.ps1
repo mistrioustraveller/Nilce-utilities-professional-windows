@@ -40,6 +40,8 @@ try {
     Check 'Installed Apps display name' ($k.DisplayName -like 'NILCE Professional*') $k.DisplayName
     Check 'Installed Apps uninstall string present' (-not [string]::IsNullOrEmpty($k.UninstallString)) $k.UninstallString
   }
+  Check 'Installation manuals installed (Spanish and English)' ((Test-Path (Join-Path $installDir 'manual\Manual_Instalacion_ES.html')) -and (Test-Path (Join-Path $installDir 'manual\Installation_Manual_EN.html'))) ''
+  Check 'MIT license and dependency inventory installed' ((Test-Path (Join-Path $installDir 'LICENSE.txt')) -and (Test-Path (Join-Path $installDir 'OPEN_SOURCE_DEPENDENCIES.md'))) ''
   Check 'Start menu shortcut exists' (Test-Path $startMenu) $startMenu
   Check 'Desktop shortcut exists' (Test-Path $desktop) $desktop
 
@@ -60,7 +62,7 @@ try {
   # ---- module self-test: every module's real Windows backend, including real DISM / chkdsk / DNS flush runs ----
   $stFile = Join-Path $ReportDir 'module-selftest.json'
   $st = Start-Process -FilePath $exe -ArgumentList "--module-selftest `"$stFile`"" -PassThru
-  if (-not $st.WaitForExit(900000)) { $st.Kill(); Write-Host 'Module self-test timed out' }
+  if (-not $st.WaitForExit(1800000)) { $st.Kill(); Write-Host 'Module self-test timed out' }
   Check 'Module self-test process exit code is 0' ($st.HasExited -and $st.ExitCode -eq 0) "exited=$($st.HasExited) exit=$($st.ExitCode)"
   if (Test-Path $stFile) {
     foreach ($r in (Get-Content $stFile -Raw | ConvertFrom-Json)) { Check ("Self-test: " + $r.Check) ([bool]$r.Passed) $r.Detail }

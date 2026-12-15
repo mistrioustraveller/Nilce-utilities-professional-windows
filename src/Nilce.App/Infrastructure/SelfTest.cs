@@ -107,6 +107,34 @@ public static class SelfTest
             }
         }
 
+        await Step("Optimize: RAM trim measures before and after", async () => { var st = await Optimizer.OptimizeRamAsync(CancellationToken.None); return (st.Before.Length > 0 && st.After.Length > 0, $"{st.Before} -> {st.After} :: {st.Result}"); });
+        await Step("Optimize: CPU power plan measured (then restored)", async () =>
+        {
+            var st = await Optimizer.OptimizeCpuAsync(CancellationToken.None);
+            string? undo = st.Undo?.Invoke();
+            return (undo is null, $"{st.Before} -> {st.After} :: {st.Result} | undo={(undo ?? "ok")}");
+        });
+        await Step("Optimize: system (restore point, safe junk cleanup, DNS)", async () =>
+        {
+            var steps = await Optimizer.OptimizeSystemAsync(CancellationToken.None);
+            return (steps.Count == 3, string.Join(" | ", steps.Select(x => $"{x.Action}: {x.After} ({(x.Succeeded ? "ok" : "not ok")}) {x.Result}")));
+        });
+        if (admin)
+            await Step("Optimize: disks (Windows storage optimiser, real run)", async () =>
+            {
+                var steps = await Optimizer.OptimizeDisksAsync(null, CancellationToken.None);
+                return (steps.Count > 0, string.Join(" | ", steps.Select(x => $"{x.Area}: {(x.Succeeded ? "ok" : "not ok")} {x.Result}")));
+            });
+        await Step("Deep Scan: real run with a repair proposal per problem and a saved report", async () =>
+        {
+            var probe = new Nilce.Windows.WindowsSystemProbe(); probe.SampleLive();
+            var r = await Nilce.Windows.Modules.DeepScanRunner.RunAsync(probe, new Nilce.Windows.Modules.DeepScanOptions(IncludeLongChecks: false, IncludeDefenderScan: true), null, CancellationToken.None);
+            string path = Nilce.Core.DeepScan.DeepScanReport.Save(r, Path.Combine(Path.GetDirectoryName(Path.GetFullPath(outputFile))!, "deep-scan-reports"));
+            int problems = r.Scan.Findings.Count(f => f.Severity is Nilce.Core.Scanning.Severity.Critical or Nilce.Core.Scanning.Severity.AttentionRequired or Nilce.Core.Scanning.Severity.OptimizationAvailable or Nilce.Core.Scanning.Severity.Unknown);
+            bool ok = r.Scan.ChecksCompleted == r.Scan.ChecksTotal && r.Proposals.Count == problems && File.Exists(path) && File.Exists(path[..^5] + ".txt");
+            return (ok, $"{r.Scan.ChecksCompleted}/{r.Scan.ChecksTotal} checks, {r.Scan.Findings.Count} findings, {r.Proposals.Count} proposals, {r.Scan.Duration.TotalSeconds:0} s; not run: [{string.Join("; ", r.NotRun)}]; critical: [{string.Join("; ", r.Scan.Findings.Where(f => f.Severity == Nilce.Core.Scanning.Severity.Critical).Select(f => f.Title))}]");
+        });
+
         File.WriteAllText(outputFile, JsonSerializer.Serialize(entries, new JsonSerializerOptions { WriteIndented = true }));
         return entries.All(e => e.Passed) ? 0 : 3;
     }

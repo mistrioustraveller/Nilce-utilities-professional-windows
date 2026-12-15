@@ -103,6 +103,21 @@ public partial class AssistantView : UserControl
         finally { _busy = false; SendButton.IsEnabled = true; }
     }
 
+    private async void OnAdvice(object s, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        _busy = true;
+        try
+        {
+            var ctx = await AppState.BuildContextAsync();
+            var tips = Advisor.Tips(ctx);
+            var actions = tips.Where(t => t.FromMeasurement && t.ActionId is not null).Select(t => new AssistantAction(t.ActionId!, "Open: " + t.Title)).DistinctBy(a => a.Id).ToList();
+            Add("NILCE AI", Advisor.Format(tips), "live measurements of this computer", actions, false);
+        }
+        catch (Exception ex) { Log.Error("Advisor", ex); Add("NILCE AI", "Could not prepare advice: " + ex.Message, null, null, false); }
+        finally { _busy = false; }
+    }
+
     private void OnAction(object s, RoutedEventArgs e)
     {
         if (e.OriginalSource is Button { Tag: string id }) AppState.Request(id);
