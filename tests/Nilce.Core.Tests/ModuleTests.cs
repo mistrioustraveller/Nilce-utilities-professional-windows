@@ -366,3 +366,15 @@ public class AdvisorTests
         Assert.Contains("not measured", text);
     }
 }
+
+public class DefenderThreatTests
+{
+    [Fact]
+    public void Unrecognised_scan_message_is_not_a_threat()
+    {
+        var a = Nilce.Core.Security.SecurityAssess.AssessScan(new(0, "something unexpected", TimeSpan.Zero, false, false));
+        Assert.False(Nilce.Core.Security.SecurityAssess.FoundThreats(a));
+        var t = Nilce.Core.Security.SecurityAssess.AssessScan(new(2, "Scan finished. found 2 threats.", TimeSpan.Zero, false, false));
+        Assert.True(Nilce.Core.Security.SecurityAssess.FoundThreats(t));
+    }
+}

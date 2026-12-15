@@ -71,7 +71,13 @@ public partial class MainWindow : Window
             UpdateLayout();
             int w = (int)ActualWidth, h = (int)ActualHeight;
             var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap(w, h, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
-            bmp.Render((System.Windows.Media.Visual)Content);
+            var dv = new System.Windows.Media.DrawingVisual();
+            using (var dc = dv.RenderOpen())
+            {
+                dc.DrawRectangle(Background, null, new Rect(0, 0, w, h));
+                dc.DrawRectangle(new System.Windows.Media.VisualBrush((System.Windows.Media.Visual)Content), null, new Rect(0, 0, w, h));
+            }
+            bmp.Render(dv);
             var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
             enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
             string name = new string(rb.Content?.ToString()?.Where(char.IsLetterOrDigit).ToArray() ?? Array.Empty<char>());

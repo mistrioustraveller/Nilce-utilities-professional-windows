@@ -17,6 +17,9 @@ public static class SecurityAssess
         return new(RepairVerdict.Failed, $"The scan failed (exit code {r.ExitCode}). Microsoft Defender may be turned off or managed by another antivirus.");
     }
 
+    /// <summary>True only when Defender itself reported threats; an unrecognised result message is not a threat.</summary>
+    public static bool FoundThreats(RepairAssessment a) => a.Verdict == RepairVerdict.SucceededWithWarnings && a.Summary.Contains("threat(s)");
+
     public static RepairAssessment AssessSignatureUpdate(RepairRunResult r)
     {
         if (r.Cancelled) return new(RepairVerdict.NotRun, "Update cancelled.");

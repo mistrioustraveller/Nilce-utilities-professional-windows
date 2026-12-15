@@ -111,7 +111,8 @@ public static class DeepScanRunner
                 return await One(a.Verdict switch
                 {
                     RepairVerdict.Succeeded => new Finding("deep.malware", ScanCategory.Security, Severity.Healthy, "Defender quick scan found no threats", a.Summary),
-                    RepairVerdict.SucceededWithWarnings => new Finding("deep.malware", ScanCategory.Security, Severity.Critical, "Defender reported a threat", a.Summary),
+                    RepairVerdict.SucceededWithWarnings when SecurityAssess.FoundThreats(a) => new Finding("deep.malware", ScanCategory.Security, Severity.Critical, "Defender reported a threat", a.Summary),
+                    RepairVerdict.SucceededWithWarnings => new Finding("deep.malware", ScanCategory.Security, Severity.Unknown, "Malware scan result not recognised", a.Summary + " NILCE does not treat this as a threat."),
                     RepairVerdict.NotRun => new Finding("deep.malware", ScanCategory.Security, Severity.Unknown, "Malware scan", a.Summary),
                     _ => new Finding("deep.malware", ScanCategory.Security, Severity.Unknown, "Malware scan could not complete", a.Summary),
                 });
