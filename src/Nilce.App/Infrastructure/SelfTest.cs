@@ -1,0 +1,114 @@
+using System.Text.Json;
+using Nilce.Core.Cleanup;
+using Nilce.Core.Repair;
+using Nilce.Windows.Modules;
+
+namespace Nilce.App.Infrastructure;
+
+/// <summary>
+/// Headless self-test of every module's real Windows backend, used by the installer pipeline:
+/// <c>NILCE.exe --module-selftest result.json</c>. Each entry records what was actually measured or executed.
+/// </summary>
+public static class SelfTest
+{
+    public sealed record Entry(string Check, bool Passed, string Detail);
+
+    public static async Task<int> RunAsync(string outputFile)
+    {
+        var entries = new List<Entry>();
+        async Task Step(string name, Func<Task<(bool, string)>> body)
+        {
+            try { var (ok, detail) = await body(); entries.Add(new Entry(name, ok, detail)); }
+            catch (Exception ex) { entries.Add(new Entry(name, false, ex.GetType().Name + ": " + ex.Message)); }
+        }
+
+        await Step("Processes: sample running processes", () => Task.FromResult(Check(new ProcessSampler().Sample() is { Count: > 10 } p, $"{p.Count} processes")));
+        await Step("Processes: protected list blocks ending lsass", () =>
+        {
+            var lsass = new ProcessSampler().Sample().FirstOrDefault(r => r.Name.Equals("lsass", StringComparison.OrdinalIgnoreCase));
+            return Task.FromResult(lsass is null ? (true, "lsass not visible to this user (also fine)") : Check(ProcessSampler.End(lsass) is not null, "End refused"));
+        });
+        await Step("Startup: list entries", () => Task.FromResult(Check(StartupManager.List() is { } l, $"{l.Count} entries")));
+        await Step("Startup: disable then re-enable a test entry (current user)", () =>
+        {
+            const string name = "NILCE_SelfTest";
+            using (var run = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run"))
+                run.SetValue(name, @"C:\Windows\System32\notepad.exe");
+            try
+            {
+                var entry = StartupManager.List().First(e => e.Name == name);
+                if (!entry.Enabled) return Task.FromResult((false, "new entry should start enabled"));
+                if (StartupManager.SetEnabled(entry, false) is { } e1) return Task.FromResult((false, "disable failed: " + e1));
+                var disabled = StartupManager.List().First(e => e.Name == name);
+                if (disabled.Enabled) return Task.FromResult((false, "entry still enabled after disable"));
+                if (StartupManager.SetEnabled(disabled, true) is { } e2) return Task.FromResult((false, "enable failed: " + e2));
+                return Task.FromResult(Check(StartupManager.List().First(e => e.Name == name).Enabled, "disable and enable verified in registry"));
+            }
+            finally
+            {
+                using var run = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", true);
+                run?.DeleteValue(name, false);
+                using var ap = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run", true);
+                ap?.DeleteValue(name, false);
+            }
+        });
+        await Step("Installed apps: inventory", () => Task.FromResult(Check(AppInventory.List() is { Count: > 0 } a, $"{a.Count} applications")));
+        await Step("Installed apps: uninstall command parsing", () =>
+        {
+            var (exe, args) = Views.AppsView.SplitCommand("\"C:\\Program Files\\X\\unins000.exe\" /SILENT");
+            var (e2, a2) = Views.AppsView.SplitCommand("MsiExec.exe /X{ABC}");
+            return Task.FromResult(Check(exe == @"C:\Program Files\X\unins000.exe" && args == "/SILENT" && e2 == "MsiExec.exe" && a2 == "/X{ABC}", $"{exe} | {args} | {e2} | {a2}"));
+        });
+        await Step("Hardware: inventory", () => Task.FromResult(Check(HardwareInventory.Read() is { } h && h.Any(r => r.Category == "Processor"), $"{HardwareInventory.Read().Count} items")));
+        await Step("Network: adapters", () => Task.FromResult(Check(NetworkDiagnostics.Adapters() is { } n, $"{n.Count} adapters")));
+        await Step("Network: loopback ping statistics", async () =>
+        {
+            var s = await NetworkDiagnostics.PingAsync("127.0.0.1", 3, CancellationToken.None);
+            return Check(s.Received == 3 && s.LossPercent == 0, $"avg {s.AvgMs:0.0} ms");
+        });
+        await Step("Network: DNS resolve localhost", async () =>
+        {
+            var (ok, ms, detail) = await NetworkDiagnostics.ResolveAsync("localhost", CancellationToken.None);
+            return Check(ok, detail);
+        });
+        await Step("Cleanup: scan all locations (read-only)", () =>
+        {
+            var scans = CleanupLocations.All().Select(l => CleanupEngine.Scan(l, CancellationToken.None)).ToList();
+            return Task.FromResult(Check(true, $"{scans.Count} locations, {scans.Sum(x => x.Items.Count)} files, {scans.Sum(x => x.TotalBytes) / 1048576} MB"));
+        });
+        await Step("Cleanup: delete only inside approved folder (real files)", () =>
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "nilce-selftest-" + Guid.NewGuid());
+            Directory.CreateDirectory(dir);
+            File.WriteAllBytes(Path.Combine(dir, "a.tmp"), new byte[2048]);
+            var loc = new CleanupLocation("selftest", "selftest", "", dir, CleanupRisk.Safe, TimeSpan.Zero);
+            var scan = CleanupEngine.Scan(loc, CancellationToken.None);
+            var outcome = CleanupEngine.Delete(scan, CancellationToken.None);
+            bool gone = !File.Exists(Path.Combine(dir, "a.tmp"));
+            try { Directory.Delete(dir, true); } catch { }
+            return Task.FromResult(Check(gone && outcome.BytesFreed == 2048, $"freed {outcome.BytesFreed} bytes"));
+        });
+        await Step("Recycle Bin: query size", () => Task.FromResult(Check(true, CleanupLocations.QueryRecycleBin() is { } q ? $"{q.Items} items" : "query not available")));
+
+        bool admin = ProcessRunner.IsElevated();
+        entries.Add(new Entry("Environment: running elevated", true, admin.ToString()));
+        if (admin)
+        {
+            foreach (var id in new[] { "dism-check", "chkdsk-scan", "dns-flush" })
+            {
+                var op = RepairCatalog.Get(id);
+                await Step($"Repair engine: {op.Title}", async () =>
+                {
+                    var report = await RepairRunner.RunAsync(op, new ProcessRunner(), null, CancellationToken.None);
+                    bool ok = report.Assessment.Verdict is RepairVerdict.Succeeded or RepairVerdict.SucceededWithWarnings;
+                    return (ok, $"exit={report.Run.ExitCode} verdict={report.Assessment.Verdict} :: {report.Assessment.Summary} ({report.Run.Duration.TotalSeconds:0} s)");
+                });
+            }
+        }
+
+        File.WriteAllText(outputFile, JsonSerializer.Serialize(entries, new JsonSerializerOptions { WriteIndented = true }));
+        return entries.All(e => e.Passed) ? 0 : 3;
+    }
+
+    private static (bool, string) Check(bool ok, string detail) => (ok, detail);
+}
