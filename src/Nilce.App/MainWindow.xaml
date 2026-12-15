@@ -5,7 +5,7 @@
         xmlns:vm="clr-namespace:Nilce.App.ViewModels"
         xmlns:views="clr-namespace:Nilce.App.Views"
         Title="NILCE Professional" Width="1180" Height="760" MinWidth="900" MinHeight="620"
-        Background="{StaticResource WindowBg}" WindowStartupLocation="CenterScreen"
+        Foreground="{StaticResource TextPrimary}" Background="{StaticResource WindowBg}" WindowStartupLocation="CenterScreen"
         Icon="Assets/nilce.ico" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <Window.Resources>
         <vm:SeverityBrushConverter x:Key="SevBrush"/>
