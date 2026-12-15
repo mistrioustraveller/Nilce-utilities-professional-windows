@@ -1,0 +1,25 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="NavyColor">#18283E</Color>
+    <Color x:Key="CobaltColor">#315CE7</Color>
+    <Color x:Key="LotusColor">#92A8FF</Color>
+    <Color x:Key="VioletColor">#7654CE</Color>
+    <Color x:Key="EmeraldColor">#087D69</Color>
+    <Color x:Key="AmberColor">#AD6C10</Color>
+    <Color x:Key="CrimsonColor">#C63D50</Color>
+
+    <SolidColorBrush x:Key="Cobalt" Color="{StaticResource CobaltColor}"/>
+    <SolidColorBrush x:Key="Lotus" Color="{StaticResource LotusColor}"/>
+    <SolidColorBrush x:Key="Violet" Color="{StaticResource VioletColor}"/>
+    <SolidColorBrush x:Key="Emerald" Color="#10B598"/>
+    <SolidColorBrush x:Key="Amber" Color="#E0A030"/>
+    <SolidColorBrush x:Key="Crimson" Color="#E5586B"/>
+    <SolidColorBrush x:Key="Muted" Color="#8FA0BC"/>
+
+    <SolidColorBrush x:Key="WindowBg" Color="#0F1A2B"/>
+    <SolidColorBrush x:Key="SidebarBg" Color="#18283E"/>
+    <SolidColorBrush x:Key="CardBg" Color="#1D3150"/>
+    <SolidColorBrush x:Key="CardBorder" Color="#2B4670"/>
+    <SolidColorBrush x:Key="TextPrimary" Color="#F2F5FB"/>
+    <SolidColorBrush x:Key="TrackBrush" Color="#2B4670"/>
+</ResourceDictionary>

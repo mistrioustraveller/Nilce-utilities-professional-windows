@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.17763.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Nilce.App</RootNamespace>
+    <AssemblyName>NILCE</AssemblyName>
+    <ApplicationIcon>Assets\nilce.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Description>NILCE Professional</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Nilce.Core\Nilce.Core.csproj" />
+    <ProjectReference Include="..\Nilce.Windows\Nilce.Windows.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\nilce-logo.png" />
+    <Resource Include="Assets\nilce.ico" />
+  </ItemGroup>
+</Project>
