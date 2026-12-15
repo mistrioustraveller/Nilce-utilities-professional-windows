@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="clr-namespace:Nilce.App.Controls"
         xmlns:vm="clr-namespace:Nilce.App.ViewModels"
+        xmlns:views="clr-namespace:Nilce.App.Views"
         Title="NILCE Professional" Width="1180" Height="760" MinWidth="900" MinHeight="620"
         Background="{StaticResource WindowBg}" WindowStartupLocation="CenterScreen"
         Icon="Assets/nilce.ico" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
@@ -41,10 +42,17 @@
                     <TextBlock Text="{Binding Machine.OsDescription}" Foreground="{StaticResource Muted}" FontSize="11" TextTrimming="CharacterEllipsis"/>
                     <Button Content="Open log folder" Style="{StaticResource SecondaryButton}" Margin="0,10,0,0" Padding="10,6" FontSize="12" Command="{Binding OpenLogsCommand}"/>
                 </StackPanel>
-                <StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
                     <RadioButton x:Name="NavOverview" Style="{StaticResource NavButton}" IsChecked="True" GroupName="nav" Content="Overview"/>
                     <RadioButton x:Name="NavScan" Style="{StaticResource NavButton}" GroupName="nav" Content="Smart Scan"/>
-                </StackPanel>
+                    <RadioButton x:Name="NavRepair" Style="{StaticResource NavButton}" GroupName="nav" Content="Windows Repair"/>
+                    <RadioButton x:Name="NavCleanup" Style="{StaticResource NavButton}" GroupName="nav" Content="Junk Cleanup"/>
+                    <RadioButton x:Name="NavNetwork" Style="{StaticResource NavButton}" GroupName="nav" Content="Network"/>
+                    <RadioButton x:Name="NavProcesses" Style="{StaticResource NavButton}" GroupName="nav" Content="Process Manager"/>
+                    <RadioButton x:Name="NavStartup" Style="{StaticResource NavButton}" GroupName="nav" Content="Startup Manager"/>
+                    <RadioButton x:Name="NavApps" Style="{StaticResource NavButton}" GroupName="nav" Content="Installed Apps"/>
+                    <RadioButton x:Name="NavHardware" Style="{StaticResource NavButton}" GroupName="nav" Content="Hardware"/>
+                </StackPanel></ScrollViewer>
             </DockPanel>
         </Border>
 
@@ -174,5 +182,12 @@
                 </ListBox.ItemTemplate>
             </ListBox>
         </Grid>
+        <views:RepairView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavRepair, Converter={StaticResource BoolVis}}"/>
+        <views:CleanupView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavCleanup, Converter={StaticResource BoolVis}}"/>
+        <views:NetworkView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavNetwork, Converter={StaticResource BoolVis}}"/>
+        <views:ProcessesView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavProcesses, Converter={StaticResource BoolVis}}"/>
+        <views:StartupView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavStartup, Converter={StaticResource BoolVis}}"/>
+        <views:AppsView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavApps, Converter={StaticResource BoolVis}}"/>
+        <views:HardwareView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavHardware, Converter={StaticResource BoolVis}}"/>
     </Grid>
 </Window>

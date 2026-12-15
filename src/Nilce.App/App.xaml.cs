@@ -23,6 +23,16 @@ public partial class App : Application
             return;
         }
 
+        int selftest = Array.FindIndex(args, a => a.Equals("--module-selftest", StringComparison.OrdinalIgnoreCase));
+        if (selftest >= 0 && selftest + 1 < args.Length)
+        {
+            int code;
+            try { code = Task.Run(() => Infrastructure.SelfTest.RunAsync(args[selftest + 1])).GetAwaiter().GetResult(); }
+            catch (Exception ex) { Log.Error("Module self-test failed", ex); code = 1; }
+            Shutdown(code);
+            return;
+        }
+
         _singleInstance = new Mutex(true, @"Local\NILCE.Professional.SingleInstance", out bool isFirst);
         if (!isFirst)
         {

@@ -57,6 +57,15 @@ try {
     Check 'Report machine name matches this computer' ($rep.Machine.ComputerName -eq $env:COMPUTERNAME) $rep.Machine.ComputerName
   }
 
+  # ---- module self-test: every module's real Windows backend, including real DISM / chkdsk / DNS flush runs ----
+  $stFile = Join-Path $ReportDir 'module-selftest.json'
+  $st = Start-Process -FilePath $exe -ArgumentList "--module-selftest `"$stFile`"" -PassThru
+  if (-not $st.WaitForExit(900000)) { $st.Kill(); Write-Host 'Module self-test timed out' }
+  Check 'Module self-test process exit code is 0' ($st.HasExited -and $st.ExitCode -eq 0) "exited=$($st.HasExited) exit=$($st.ExitCode)"
+  if (Test-Path $stFile) {
+    foreach ($r in (Get-Content $stFile -Raw | ConvertFrom-Json)) { Check ("Self-test: " + $r.Check) ([bool]$r.Passed) $r.Detail }
+  } else { Check 'Module self-test wrote its results' $false 'file missing' }
+
   # ---- GUI startup ----
   $gui = Start-Process -FilePath $exe -PassThru
   $deadline = (Get-Date).AddSeconds(30); $handle = 0
