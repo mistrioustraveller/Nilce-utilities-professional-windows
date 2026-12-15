@@ -60,7 +60,7 @@ public sealed class OllamaClient
             var node = JsonNode.Parse(await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
             return node?["message"]?["content"]?.ToString()?.Trim();
         }
-        catch (OperationCanceledException) { throw; }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception) { return null; }
     }
 
