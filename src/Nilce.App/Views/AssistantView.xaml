@@ -10,7 +10,7 @@
                     <Button Content="Capture my screen..." Style="{StaticResource SecondaryButton}" Padding="12,6" FontSize="12" Click="OnCapture"/>
                 </StackPanel>
                 <StackPanel>
-                    <TextBlock x:Name="ModeText" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="12"/>
+                    <TextBlock x:Name="ModeText" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12"/>
                     <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                         <CheckBox x:Name="UseOllama" Content="Also use my local Ollama model" Checked="OnOllamaToggle" Unchecked="OnOllamaToggle"/>
                         <ComboBox x:Name="Models" Width="220" Margin="12,0,0,0" Visibility="Collapsed"/>
@@ -27,9 +27,9 @@
                 <DataTemplate>
                     <Border Background="{Binding Background}" CornerRadius="12" Padding="14,10" Margin="{Binding Margin}">
                         <StackPanel>
-                            <TextBlock Text="{Binding Who}" FontSize="11" Foreground="{StaticResource Muted}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding Who}" FontSize="11" Foreground="{DynamicResource Muted}" FontWeight="SemiBold"/>
                             <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Margin="0,4,0,0" LineHeight="20"/>
-                            <TextBlock Text="{Binding Evidence}" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,6,0,0"/>
+                            <TextBlock Text="{Binding Evidence}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="11" Margin="0,6,0,0"/>
                             <ItemsControl ItemsSource="{Binding Actions}" Margin="0,8,0,0">
                                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>

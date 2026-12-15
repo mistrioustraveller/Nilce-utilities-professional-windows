@@ -5,6 +5,7 @@ namespace Nilce.Core;
 public sealed class NilceSettings
 {
     public string Theme { get; set; } = "Dark";
+    public bool FirstRunDone { get; set; }
     public bool AnimationsEnabled { get; set; } = true;
     public DateTime? LastScanAt { get; set; }
     public string? LastScanReportPath { get; set; }

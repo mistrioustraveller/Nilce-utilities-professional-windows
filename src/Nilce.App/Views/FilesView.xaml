@@ -12,7 +12,7 @@
         <DockPanel Grid.Row="2" Margin="0,0,0,10">
             <Button x:Name="TrashButton" DockPanel.Dock="Right" Content="Move checked to Recycle Bin" Style="{StaticResource PrimaryButton}" Click="OnTrash" Margin="10,0,0,0" IsEnabled="False"/>
             <Button x:Name="ScanButton" DockPanel.Dock="Right" Content="Search" Style="{StaticResource PrimaryButton}" Click="OnSearch"/>
-            <TextBlock x:Name="Summary" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            <TextBlock x:Name="Summary" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" TextWrapping="Wrap"/>
         </DockPanel>
         <DataGrid x:Name="Grid" Grid.Row="3" IsReadOnly="False">
             <DataGrid.Columns>

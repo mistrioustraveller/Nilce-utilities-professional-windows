@@ -2,7 +2,7 @@
     <Grid Margin="26,22,26,16">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
         <TextBlock Text="Windows Repair Center" FontSize="28" FontWeight="SemiBold"/>
-        <Border x:Name="AdminBanner" Grid.Row="1" Style="{StaticResource Card}" Margin="0,12,0,12" Background="#3A2D14" BorderBrush="{StaticResource Amber}">
+        <Border x:Name="AdminBanner" Grid.Row="1" Style="{StaticResource Card}" Margin="0,12,0,12" Background="{DynamicResource BannerBg}" BorderBrush="{DynamicResource Amber}">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Content="Restart as administrator" Style="{StaticResource PrimaryButton}" Click="OnElevate"/>
                 <TextBlock Text="Repairs need administrator rights. Windows will show its normal approval prompt; NILCE never bypasses it." TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,14,0"/>
@@ -10,13 +10,13 @@
         </Border>
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions><ColumnDefinition Width="280"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-            <ListBox x:Name="OpList" Background="Transparent" BorderThickness="0" DisplayMemberPath="Title" Foreground="{StaticResource TextPrimary}" SelectionChanged="OnSelect" Margin="0,0,14,0"/>
+            <ListBox x:Name="OpList" Background="Transparent" BorderThickness="0" DisplayMemberPath="Title" Foreground="{DynamicResource TextPrimary}" SelectionChanged="OnSelect" Margin="0,0,14,0"/>
             <Grid Grid.Column="1">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <Border Style="{StaticResource Card}" Margin="0,0,0,10">
                     <StackPanel>
                         <TextBlock x:Name="OpTitle" FontSize="18" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="OpDetail" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,8,0,0" LineHeight="20"/>
+                        <TextBlock x:Name="OpDetail" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,8,0,0" LineHeight="20"/>
                     </StackPanel>
                 </Border>
                 <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
@@ -25,12 +25,12 @@
                     <Button x:Name="RestoreButton" Content="Create restore point" Style="{StaticResource SecondaryButton}" Click="OnRestorePoint" Margin="10,0,0,0"/>
                 </StackPanel>
                 <TextBox x:Name="Output" Grid.Row="2" IsReadOnly="True" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
-                         Background="#0B1424" Foreground="#C9D6EE" BorderBrush="{StaticResource CardBorder}" Padding="10"/>
+                         Background="{DynamicResource ConsoleBg}" Foreground="{DynamicResource ConsoleFg}" BorderBrush="{DynamicResource CardBorder}" Padding="10"/>
                 <Border Grid.Row="3" Style="{StaticResource Card}" Margin="0,10,0,0">
                     <StackPanel>
-                        <ProgressBar x:Name="Busy" IsIndeterminate="True" Height="4" Visibility="Collapsed" Margin="0,0,0,8" Foreground="{StaticResource Cobalt}" Background="{StaticResource TrackBrush}" BorderThickness="0"/>
+                        <ProgressBar x:Name="Busy" IsIndeterminate="True" Height="4" Visibility="Collapsed" Margin="0,0,0,8" Foreground="{DynamicResource Cobalt}" Background="{DynamicResource TrackBrush}" BorderThickness="0"/>
                         <TextBlock x:Name="Result" FontWeight="SemiBold" TextWrapping="Wrap" Text="No repair has been run in this session."/>
-                        <TextBlock x:Name="Verify" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        <TextBlock x:Name="Verify" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                     </StackPanel>
                 </Border>
             </Grid>

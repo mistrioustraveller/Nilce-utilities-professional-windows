@@ -7,6 +7,7 @@ namespace Nilce.App;
 public partial class App : Application
 {
     private Mutex? _singleInstance;
+    public static bool ScreenshotMode { get; private set; }
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -36,6 +37,7 @@ public partial class App : Application
         int shots = Array.FindIndex(args, a => a.Equals("--screenshots", StringComparison.OrdinalIgnoreCase));
         if (shots >= 0 && shots + 1 < args.Length)
         {
+            ScreenshotMode = true;
             base.OnStartup(e);
             var win = new MainWindow { Width = 1280, Height = 800, WindowStartupLocation = WindowStartupLocation.Manual, Left = 0, Top = 0 };
             win.Show();

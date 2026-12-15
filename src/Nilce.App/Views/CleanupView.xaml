@@ -5,7 +5,7 @@
         <DockPanel Grid.Row="1" Margin="0,12,0,12">
             <Button x:Name="CleanButton" DockPanel.Dock="Right" Content="Clean selected" Style="{StaticResource PrimaryButton}" Click="OnClean" Margin="10,0,0,0" IsEnabled="False"/>
             <Button x:Name="ScanButton" DockPanel.Dock="Right" Content="Scan" Style="{StaticResource SecondaryButton}" Click="OnScan"/>
-            <TextBlock x:Name="Summary" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextWrapping="Wrap" Text="Scan first. Nothing is deleted until you review the list and confirm."/>
+            <TextBlock x:Name="Summary" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" TextWrapping="Wrap" Text="Scan first. Nothing is deleted until you review the list and confirm."/>
         </DockPanel>
         <DataGrid x:Name="Grid" Grid.Row="2" IsReadOnly="False">
             <DataGrid.Columns>
@@ -20,7 +20,7 @@
         <Border Grid.Row="3" Style="{StaticResource Card}" Margin="0,12,0,0">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Content="Empty Recycle Bin" Style="{StaticResource SecondaryButton}" Click="OnEmptyBin"/>
-                <TextBlock x:Name="BinText" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Text="Recycle Bin"/>
+                <TextBlock x:Name="BinText" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Text="Recycle Bin"/>
             </DockPanel>
         </Border>
     </Grid>

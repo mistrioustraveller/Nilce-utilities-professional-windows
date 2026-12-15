@@ -2,7 +2,7 @@
     <Grid Margin="26,22,26,16">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
         <TextBlock Text="Threat Check" FontSize="28" FontWeight="SemiBold"/>
-        <TextBlock Grid.Row="1" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,12"
+        <TextBlock Grid.Row="1" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,6,0,12"
                    Text="NILCE inspects running and startup programs for suspicious traits: missing digital signature, odd locations, names that imitate Windows files. This is not an antivirus and cannot confirm malware. Every flag lists its reasons, and Microsoft Defender gives the real verdict."/>
         <WrapPanel Grid.Row="2" Margin="0,0,0,10">
             <Button x:Name="AnalyzeButton" Content="Analyse programs" Style="{StaticResource PrimaryButton}" Click="OnAnalyze" Margin="0,0,10,8"/>
@@ -23,7 +23,7 @@
                     <DataGridTextColumn Header="Why it was flagged" Binding="{Binding Why}" Width="3*"/>
                 </DataGrid.Columns>
             </DataGrid>
-            <TextBlock x:Name="Summary" Grid.Row="1" Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{StaticResource Muted}"/>
+            <TextBlock x:Name="Summary" Grid.Row="1" Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
         </Grid>
     </Grid>
 </UserControl>

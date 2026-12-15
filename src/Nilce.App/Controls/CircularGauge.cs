@@ -84,6 +84,7 @@ public sealed class CircularGauge : Control
     }
 
     private void Redraw() => InvalidateVisual();
+    public void Refresh() => InvalidateVisual();
 
     private Brush FindBrush(string key, Brush fallback) => TryFindResource(key) as Brush ?? fallback;
 }

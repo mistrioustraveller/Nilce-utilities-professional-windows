@@ -31,7 +31,7 @@ public partial class DeepScanView : UserControl
     {
         if (_cts is not null) return;
         _cts = new CancellationTokenSource();
-        StartButton.IsEnabled = false; CancelButton.IsEnabled = true; FixResult.Text = ""; Grid.ItemsSource = null;
+        StartButton.IsEnabled = false; CancelButton.IsEnabled = true; FixResult.Text = ""; Grid.ItemsSource = null; Headline.Visibility = Visibility.Collapsed; Empty.Visibility = Visibility.Collapsed;
         var progress = new Progress<ScanProgress>(p => { Bar.Value = p.Percent; Status.Text = $"{p.CurrentOperation}  ({p.CompletedChecks}/{p.TotalChecks}, {p.Elapsed:mm\\:ss})"; });
         try
         {
@@ -44,6 +44,12 @@ public partial class DeepScanView : UserControl
                 Severity.Critical => "Critical", Severity.AttentionRequired => "Attention", Severity.OptimizationAvailable => "Can improve", _ => "Not measured",
             }, p.Problem + (string.IsNullOrWhiteSpace(p.Detail) ? "" : " - " + p.Detail), p.ProposedFix, p.Risk, p)).ToList();
             Bar.Value = 100;
+            int crit = result.Proposals.Count(x => x.Severity == Severity.Critical), att = result.Proposals.Count(x => x.Severity == Severity.AttentionRequired);
+            Empty.Visibility = Visibility.Collapsed;
+            Headline.Visibility = Visibility.Visible;
+            Headline.Text = result.Proposals.Count == 0 ? "No problems found. Your PC looks healthy."
+                : $"{result.Proposals.Count} problem(s) found: {crit} critical, {att} need attention. Select one and apply its repair.";
+            Headline.SetResourceReference(TextBlock.ForegroundProperty, crit > 0 ? "Crimson" : result.Proposals.Count > 0 ? "Amber" : "Emerald");
             Status.Text = result.Scan.WasCancelled ? "Scan cancelled; partial results shown." :
                 $"Finished in {result.Scan.Duration.TotalMinutes:0.0} min: {result.Proposals.Count} problem(s) with a proposed repair. Report saved: {_reportPath}" +
                 (result.NotRun.Count > 0 ? $"  Not run: {string.Join("; ", result.NotRun)}" : "");

@@ -22,4 +22,14 @@
     <SolidColorBrush x:Key="CardBorder" Color="#2B4670"/>
     <SolidColorBrush x:Key="TextPrimary" Color="#F2F5FB"/>
     <SolidColorBrush x:Key="TrackBrush" Color="#2B4670"/>
+    <SolidColorBrush x:Key="InputBg" Color="#14233A"/>
+    <SolidColorBrush x:Key="BtnSecondary" Color="#2B4670"/>
+    <SolidColorBrush x:Key="BtnSecondaryText" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="HoverBg" Color="#243C5F"/>
+    <SolidColorBrush x:Key="SelectedBg" Color="#2B4670"/>
+    <SolidColorBrush x:Key="BannerBg" Color="#3A2D14"/>
+    <SolidColorBrush x:Key="ConsoleBg" Color="#0B1424"/>
+    <SolidColorBrush x:Key="ConsoleFg" Color="#C9D6EE"/>
+    <SolidColorBrush x:Key="ScrimBg" Color="#E60F1A2B"/>
+    <SolidColorBrush x:Key="NavIcon" Color="#92A8FF"/>
 </ResourceDictionary>

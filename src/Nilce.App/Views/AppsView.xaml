@@ -5,7 +5,7 @@
         <DockPanel Grid.Row="1" Margin="0,12,0,12">
             <Button DockPanel.Dock="Right" Content="Uninstall selected" Style="{StaticResource SecondaryButton}" Click="OnUninstall" Margin="10,0,0,0"/>
             <TextBox x:Name="Search" DockPanel.Dock="Right" Width="220" Style="{StaticResource SearchBox}" TextChanged="OnFilter" ToolTip="Filter by name or publisher"/>
-            <TextBlock x:Name="Summary" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+            <TextBlock x:Name="Summary" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
         </DockPanel>
         <DataGrid x:Name="Grid" Grid.Row="2">
             <DataGrid.Columns>

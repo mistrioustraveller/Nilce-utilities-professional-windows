@@ -8,9 +8,9 @@
                 <Button x:Name="FlushButton" Content="Flush DNS cache" Style="{StaticResource SecondaryButton}" Click="OnFlush" Margin="0,0,10,0"/>
                 <Button x:Name="RunButton" Content="Run diagnostics" Style="{StaticResource PrimaryButton}" Click="OnRun"/>
             </StackPanel>
-            <TextBlock x:Name="Summary" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextWrapping="Wrap" Text="Tests your adapter, router, DNS, internet latency, packet loss and Wi-Fi."/>
+            <TextBlock x:Name="Summary" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" TextWrapping="Wrap" Text="Tests your adapter, router, DNS, internet latency, packet loss and Wi-Fi."/>
         </DockPanel>
-        <ProgressBar x:Name="Busy" Grid.Row="2" IsIndeterminate="True" Height="4" Visibility="Collapsed" Margin="0,0,0,8" Foreground="{StaticResource Cobalt}" Background="{StaticResource TrackBrush}" BorderThickness="0"/>
+        <ProgressBar x:Name="Busy" Grid.Row="2" IsIndeterminate="True" Height="4" Visibility="Collapsed" Margin="0,0,0,8" Foreground="{DynamicResource Cobalt}" Background="{DynamicResource TrackBrush}" BorderThickness="0"/>
         <Grid Grid.Row="3">
             <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
             <ListBox x:Name="Findings" Background="Transparent" BorderThickness="0" ItemTemplate="{StaticResource FindingTemplate}" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Focusable="False"/>

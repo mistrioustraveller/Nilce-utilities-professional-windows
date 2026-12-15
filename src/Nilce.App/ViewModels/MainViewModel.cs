@@ -52,6 +52,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     }
 
     public MachineInfo Machine { get; }
+    public NilceSettings Settings => _settings;
     public bool AnimationsEnabled => _settings.AnimationsEnabled;
     public ObservableCollection<Finding> Findings { get; } = new();
 

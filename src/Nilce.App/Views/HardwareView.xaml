@@ -4,7 +4,7 @@
         <TextBlock Text="Hardware Diagnostics" FontSize="28" FontWeight="SemiBold"/>
         <DockPanel Grid.Row="1" Margin="0,12,0,12">
             <Button DockPanel.Dock="Right" Content="Refresh" Style="{StaticResource SecondaryButton}" Click="OnRefresh"/>
-            <TextBlock x:Name="Summary" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            <TextBlock x:Name="Summary" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" TextWrapping="Wrap"/>
         </DockPanel>
         <DataGrid x:Name="Grid" Grid.Row="2">
             <DataGrid.Columns>

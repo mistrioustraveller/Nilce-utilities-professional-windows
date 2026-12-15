@@ -5,7 +5,7 @@
         <DockPanel Grid.Row="1" Margin="0,12,0,12">
             <Button x:Name="EndButton" DockPanel.Dock="Right" Content="End selected" Style="{StaticResource SecondaryButton}" Click="OnEnd" Margin="10,0,0,0"/>
             <TextBox x:Name="Search" DockPanel.Dock="Right" Width="200" Style="{StaticResource SearchBox}" TextChanged="OnFilter" ToolTip="Filter by name"/>
-            <TextBlock x:Name="Summary" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+            <TextBlock x:Name="Summary" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
         </DockPanel>
         <DataGrid x:Name="Grid" Grid.Row="2">
             <DataGrid.Columns>
