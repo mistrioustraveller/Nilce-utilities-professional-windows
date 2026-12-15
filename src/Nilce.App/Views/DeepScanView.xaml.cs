@@ -9,7 +9,18 @@ using Nilce.Windows.Modules;
 
 namespace Nilce.App.Views;
 
-public sealed record ProposalRow(string Level, string Problem, string Fix, string Risk, Proposal Proposal);
+public sealed record ProposalRow(string Level, string Title, string Detail, string Fix, string Risk, Proposal Proposal)
+{
+    public string ActionLabel => Proposal.Kind switch
+    {
+        FixKind.Navigate => "Open",
+        FixKind.Manual => "Show steps",
+        FixKind.Cleanup => "Clean now",
+        FixKind.Optimize => "Optimize",
+        FixKind.Defender => "Run with Defender",
+        _ => "Apply repair",
+    };
+}
 
 public partial class DeepScanView : UserControl
 {
@@ -20,7 +31,6 @@ public partial class DeepScanView : UserControl
     {
         InitializeComponent();
         AdminButton.Visibility = Ui.IsElevated ? Visibility.Collapsed : Visibility.Visible;
-        Grid.SelectionChanged += (_, _) => FixButton.IsEnabled = Grid.SelectedItem is ProposalRow;
         AppState.ActionRequested += id => { if (id == "deepscan") Dispatcher.Invoke(() => OnStart(this, new RoutedEventArgs())); };
     }
 
@@ -42,7 +52,7 @@ public partial class DeepScanView : UserControl
             Grid.ItemsSource = result.Proposals.Select(p => new ProposalRow(p.Severity switch
             {
                 Severity.Critical => "Critical", Severity.AttentionRequired => "Attention", Severity.OptimizationAvailable => "Can improve", _ => "Not measured",
-            }, p.Problem + (string.IsNullOrWhiteSpace(p.Detail) ? "" : " - " + p.Detail), p.ProposedFix, p.Risk, p)).ToList();
+            }, p.Problem, p.Detail, p.ProposedFix, p.Risk, p)).ToList();
             Bar.Value = 100;
             int crit = result.Proposals.Count(x => x.Severity == Severity.Critical), att = result.Proposals.Count(x => x.Severity == Severity.AttentionRequired);
             Empty.Visibility = Visibility.Collapsed;
@@ -60,13 +70,13 @@ public partial class DeepScanView : UserControl
 
     private async void OnStart(object s, RoutedEventArgs e) => await RunScanAsync(new DeepScanOptions());
 
-    private async void OnFix(object s, RoutedEventArgs e)
+    private async void OnFixCard(object s, RoutedEventArgs e)
     {
-        if (Grid.SelectedItem is not ProposalRow row) return;
-        FixButton.IsEnabled = false; FixResult.Text = "Working...";
-        try { FixResult.Text = await FixExecutor.RunAsync(row.Proposal, CancellationToken.None); }
+        if (s is not Button { Tag: ProposalRow row } btn) return;
+        btn.IsEnabled = false; FixResult.Text = "Working...";
+        try { FixResult.Text = $"{row.Title}: " + await FixExecutor.RunAsync(row.Proposal, CancellationToken.None); }
         catch (Exception ex) { Log.Error("Apply repair", ex); FixResult.Text = "Failed: " + ex.Message; }
-        finally { FixButton.IsEnabled = Grid.SelectedItem is ProposalRow; }
+        finally { btn.IsEnabled = true; }
     }
 
     private void OnOpenReport(object s, RoutedEventArgs e)

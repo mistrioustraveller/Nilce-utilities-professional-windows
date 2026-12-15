@@ -21,39 +21,57 @@
         <TextBlock x:Name="Empty" Text="Nothing here yet. Press Start Deep Scan: every problem found will appear here with a proposed repair, and a report is saved for you." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="460" TextAlignment="Center"/>
         <DockPanel>
         <TextBlock x:Name="Headline" DockPanel.Dock="Top" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" Visibility="Collapsed"/>
-        <DataGrid x:Name="Grid" SelectionMode="Single">
-            <DataGrid.Columns>
-                <DataGridTemplateColumn Header="Level" Width="120">
-                    <DataGridTemplateColumn.CellTemplate><DataTemplate>
-                        <Border CornerRadius="6" Padding="9,3" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,3">
-                            <Border.Style><Style TargetType="Border">
-                                <Setter Property="Background" Value="{DynamicResource Muted}"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Level}" Value="Critical"><Setter Property="Background" Value="{DynamicResource Crimson}"/></DataTrigger>
-                                    <DataTrigger Binding="{Binding Level}" Value="Attention"><Setter Property="Background" Value="{DynamicResource Amber}"/></DataTrigger>
-                                    <DataTrigger Binding="{Binding Level}" Value="Can improve"><Setter Property="Background" Value="{DynamicResource Violet}"/></DataTrigger>
-                                </Style.Triggers>
-                            </Style></Border.Style>
-                            <TextBlock Text="{Binding Level}" Foreground="White" FontSize="11.5" FontWeight="SemiBold"/>
-                        </Border>
-                    </DataTemplate></DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="Problem found" Width="2*">
-                    <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Problem}" TextWrapping="Wrap" Margin="0,3"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="Proposed repair" Width="3*">
-                    <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Fix}" TextWrapping="Wrap" Margin="0,3"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="Risk" Width="*">
-                    <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Risk}" TextWrapping="Wrap" Margin="0,3"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
-            </DataGrid.Columns>
-        </DataGrid>
+        <ListBox x:Name="Grid" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Padding" Value="0"/>
+                    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter/></ControlTemplate></Setter.Value></Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12" Padding="0" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="6"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <Border CornerRadius="12,0,0,12">
+                                <Border.Style><Style TargetType="Border">
+                                    <Setter Property="Background" Value="{DynamicResource Muted}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Level}" Value="Critical"><Setter Property="Background" Value="{DynamicResource Crimson}"/></DataTrigger>
+                                        <DataTrigger Binding="{Binding Level}" Value="Attention"><Setter Property="Background" Value="{DynamicResource Amber}"/></DataTrigger>
+                                        <DataTrigger Binding="{Binding Level}" Value="Can improve"><Setter Property="Background" Value="{DynamicResource Violet}"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style></Border.Style>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="16,14,12,14">
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Left" CornerRadius="6" Padding="9,2" Margin="0,0,10,0" VerticalAlignment="Center">
+                                        <Border.Style><Style TargetType="Border">
+                                            <Setter Property="Background" Value="{DynamicResource Muted}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Level}" Value="Critical"><Setter Property="Background" Value="{DynamicResource Crimson}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Level}" Value="Attention"><Setter Property="Background" Value="{DynamicResource Amber}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Level}" Value="Can improve"><Setter Property="Background" Value="{DynamicResource Violet}"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style></Border.Style>
+                                        <TextBlock Text="{Binding Level}" Foreground="White" FontSize="11.5" FontWeight="SemiBold"/>
+                                    </Border>
+                                    <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                </DockPanel>
+                                <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                <TextBlock Margin="0,10,0,0" TextWrapping="Wrap"><Run Text="Proposed repair: " FontWeight="SemiBold" Foreground="{DynamicResource Lotus}"/><Run Text="{Binding Fix, Mode=OneWay}"/></TextBlock>
+                                <TextBlock Text="{Binding Risk, StringFormat=Risk: {0}}" Foreground="{DynamicResource Muted}" FontSize="11.5" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <Button Grid.Column="2" Content="{Binding ActionLabel}" Tag="{Binding}" Click="OnFixCard" Style="{StaticResource PrimaryButton}" VerticalAlignment="Top" Margin="0,14,14,0" Padding="16,8"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
         </DockPanel>
         </Grid>
         <DockPanel Grid.Row="4" Margin="0,10,0,0">
-            <Button DockPanel.Dock="Right" x:Name="FixButton" Content="Apply selected repair" Style="{StaticResource PrimaryButton}" Click="OnFix" IsEnabled="False"/>
-            <TextBlock x:Name="FixResult" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                        <TextBlock x:Name="FixResult" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,14,0"/>
         </DockPanel>
     </Grid>
 </UserControl>

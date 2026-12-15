@@ -46,7 +46,12 @@
                     </UniformGrid>
                     <TextBlock Text="{Binding Machine.ComputerName}" Foreground="{DynamicResource Muted}" FontSize="10.5" TextTrimming="CharacterEllipsis" Margin="4,6,0,0"/>
                 </StackPanel>
-                <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
+                    <TextBox x:Name="NavSearch" Style="{StaticResource SearchBox}" FontSize="12.5" Padding="30,6,8,6" TextChanged="OnNavSearch" KeyDown="OnNavSearchKey" ToolTip="Find a tool (Ctrl+K)"/>
+                    <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Muted}" Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                    <TextBlock x:Name="NavSearchHint" Text="Find a tool  (Ctrl+K)" Foreground="{DynamicResource Muted}" FontSize="12.5" Margin="32,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                </Grid>
+                <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="NavPanel">
                     <RadioButton x:Name="NavOverview" Style="{StaticResource NavButton}" GroupName="nav" IsChecked="True" Tag="&#xE80F;" Content="Overview"/>
                     <TextBlock Text="SCAN &amp; FIX" Style="{StaticResource NavHeader}"/>
                     <RadioButton x:Name="NavDeep" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE721;" Content="Deep Scan"/>
@@ -88,10 +93,13 @@
                 </DockPanel>
 
                 <Border Style="{StaticResource Card}" Margin="0,0,0,2">
+                  <StackPanel>
+                    <TextBlock Text="{Binding NextStepText}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Margin="2,0,0,12"/>
                     <UniformGrid Columns="2">
                         <Button Content="DEEP SCAN: find and fix every problem" Style="{StaticResource PrimaryButton}" Click="OnDeepScanFromOverview" Height="64" FontSize="16" Margin="0,0,8,0"/>
                         <Button Content="OPTIMIZE PC: CPU, RAM, disks, system" Style="{StaticResource PrimaryButton}" Click="OnOptimizeFromOverview" Height="64" FontSize="16" Margin="8,0,0,0"/>
                     </UniformGrid>
+                  </StackPanel>
                 </Border>
                 <UniformGrid Columns="2">
                     <Border Style="{StaticResource Card}">
@@ -231,6 +239,8 @@
                     <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
                         <Button Content="Start Deep Scan / Iniciar" Style="{StaticResource PrimaryButton}" Click="OnWelcomeScan" Margin="0,0,10,0"/>
                         <Button Content="Explore / Explorar" Style="{StaticResource SecondaryButton}" Click="OnWelcomeClose"/>
+                        <Button Content="Light" Style="{StaticResource SecondaryButton}" Click="OnWelcomeLight" Margin="18,0,6,0" ToolTip="Light theme / Tema claro"/>
+                        <Button Content="Dark" Style="{StaticResource SecondaryButton}" Click="OnWelcomeDark" ToolTip="Dark theme / Tema oscuro"/>
                     </StackPanel>
                 </StackPanel>
             </Border>

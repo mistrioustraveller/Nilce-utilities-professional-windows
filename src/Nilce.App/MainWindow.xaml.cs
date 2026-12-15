@@ -16,6 +16,7 @@ public partial class MainWindow : Window
         Infrastructure.ThemeManager.Apply(_vm.Settings.Theme == "Light");
         if (!_vm.Settings.FirstRunDone && !App.ScreenshotMode) Welcome.Visibility = Visibility.Visible;
         PreviewKeyDown += OnShortcut;
+        Loaded += (_, _) => WireTransitions();
     }
 
     private void OnAction(string id)
@@ -33,9 +34,54 @@ public partial class MainWindow : Window
         });
     }
 
+    private void WireTransitions()
+    {
+        if (!_vm.AnimationsEnabled || Content is not Grid root) return;
+        foreach (var el in root.Children.OfType<FrameworkElement>().Where(x => Grid.GetColumn(x) == 1 && x is not Grid))
+        {
+            var target = el;
+            target.IsVisibleChanged += (_, e) =>
+            {
+                if (e.NewValue is true)
+                    target.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)));
+            };
+        }
+    }
+
+    private void OnNavSearch(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
+        string q = NavSearch.Text.Trim();
+        NavSearchHint.Visibility = q.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        foreach (UIElement child in NavPanel.Children)
+        {
+            if (child is System.Windows.Controls.RadioButton rb)
+                rb.Visibility = q.Length == 0 || (rb.Content?.ToString() ?? "").Contains(q, StringComparison.OrdinalIgnoreCase) ? Visibility.Visible : Visibility.Collapsed;
+            else child.Visibility = q.Length == 0 ? Visibility.Visible : Visibility.Collapsed; // section headers
+        }
+    }
+
+    private void OnNavSearchKey(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Escape) { NavSearch.Clear(); return; }
+        if (e.Key != System.Windows.Input.Key.Enter) return;
+        var first = NavPanel.Children.OfType<System.Windows.Controls.RadioButton>().FirstOrDefault(r => r.Visibility == Visibility.Visible);
+        if (first is not null) { first.IsChecked = true; NavSearch.Clear(); }
+    }
+
+    private void OnWelcomeLight(object sender, RoutedEventArgs e) => SetTheme(true);
+    private void OnWelcomeDark(object sender, RoutedEventArgs e) => SetTheme(false);
+
+    private void SetTheme(bool light)
+    {
+        Infrastructure.ThemeManager.Apply(light);
+        _vm.Settings.Theme = light ? "Light" : "Dark";
+        try { _vm.Settings.Save(); } catch (Exception ex) { Nilce.Core.Log.Warn("Could not save theme: " + ex.Message); }
+    }
+
     private void OnShortcut(object sender, System.Windows.Input.KeyEventArgs e)
     {
         if (!System.Windows.Input.Keyboard.Modifiers.HasFlag(System.Windows.Input.ModifierKeys.Control)) return;
+        if (e.Key == System.Windows.Input.Key.K) { NavSearch.Focus(); e.Handled = true; return; }
         var target = e.Key switch
         {
             System.Windows.Input.Key.D1 => NavOverview, System.Windows.Input.Key.D2 => NavDeep, System.Windows.Input.Key.D3 => NavOptimize,
