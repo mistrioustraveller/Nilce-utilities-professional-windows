@@ -6,6 +6,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $Installer = (Resolve-Path $Installer).Path
 New-Item -ItemType Directory -Force $ReportDir | Out-Null
+# Absolute path: the Inno uninstaller re-launches itself from a temp folder, so relative log paths would break.
+$ReportDir = (Resolve-Path $ReportDir).Path
 $results = New-Object System.Collections.Generic.List[object]
 function Check([string]$name, [bool]$ok, [string]$detail = '') {
   $script:results.Add([pscustomobject]@{ Check = $name; Result = $(if ($ok) { 'PASS' } else { 'FAIL' }); Detail = $detail })
