@@ -22,13 +22,13 @@ public static class SelfTest
             catch (Exception ex) { entries.Add(new Entry(name, false, ex.GetType().Name + ": " + ex.Message)); }
         }
 
-        await Step("Processes: sample running processes", () => Task.FromResult(Check(new ProcessSampler().Sample() is { Count: > 10 } p, $"{p.Count} processes")));
+        await Step("Processes: sample running processes", () => { var p = new ProcessSampler().Sample(); return Task.FromResult(Check(p.Count > 10, $"{p.Count} processes")); });
         await Step("Processes: protected list blocks ending lsass", () =>
         {
             var lsass = new ProcessSampler().Sample().FirstOrDefault(r => r.Name.Equals("lsass", StringComparison.OrdinalIgnoreCase));
             return Task.FromResult(lsass is null ? (true, "lsass not visible to this user (also fine)") : Check(ProcessSampler.End(lsass) is not null, "End refused"));
         });
-        await Step("Startup: list entries", () => Task.FromResult(Check(StartupManager.List() is { } l, $"{l.Count} entries")));
+        await Step("Startup: list entries", () => { var l = StartupManager.List(); return Task.FromResult(Check(true, $"{l.Count} entries")); });
         await Step("Startup: disable then re-enable a test entry (current user)", () =>
         {
             const string name = "NILCE_SelfTest";
@@ -52,15 +52,15 @@ public static class SelfTest
                 ap?.DeleteValue(name, false);
             }
         });
-        await Step("Installed apps: inventory", () => Task.FromResult(Check(AppInventory.List() is { Count: > 0 } a, $"{a.Count} applications")));
+        await Step("Installed apps: inventory", () => { var a = AppInventory.List(); return Task.FromResult(Check(a.Count > 0, $"{a.Count} applications")); });
         await Step("Installed apps: uninstall command parsing", () =>
         {
             var (exe, args) = Views.AppsView.SplitCommand("\"C:\\Program Files\\X\\unins000.exe\" /SILENT");
             var (e2, a2) = Views.AppsView.SplitCommand("MsiExec.exe /X{ABC}");
             return Task.FromResult(Check(exe == @"C:\Program Files\X\unins000.exe" && args == "/SILENT" && e2 == "MsiExec.exe" && a2 == "/X{ABC}", $"{exe} | {args} | {e2} | {a2}"));
         });
-        await Step("Hardware: inventory", () => Task.FromResult(Check(HardwareInventory.Read() is { } h && h.Any(r => r.Category == "Processor"), $"{HardwareInventory.Read().Count} items")));
-        await Step("Network: adapters", () => Task.FromResult(Check(NetworkDiagnostics.Adapters() is { } n, $"{n.Count} adapters")));
+        await Step("Hardware: inventory", () => { var h = HardwareInventory.Read(); return Task.FromResult(Check(h.Any(r => r.Category == "Processor"), $"{h.Count} items")); });
+        await Step("Network: adapters", () => { var n = NetworkDiagnostics.Adapters(); return Task.FromResult(Check(true, $"{n.Count} adapters")); });
         await Step("Network: loopback ping statistics", async () =>
         {
             var s = await NetworkDiagnostics.PingAsync("127.0.0.1", 3, CancellationToken.None);
