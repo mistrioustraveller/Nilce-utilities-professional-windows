@@ -36,8 +36,8 @@ public partial class MainWindow : Window
 
     private void WireTransitions()
     {
-        if (!_vm.AnimationsEnabled || Content is not Grid root) return;
-        foreach (var el in root.Children.OfType<FrameworkElement>().Where(x => Grid.GetColumn(x) == 1 && x is not Grid))
+        if (!_vm.AnimationsEnabled || Content is not System.Windows.Controls.Grid root) return;
+        foreach (var el in root.Children.OfType<FrameworkElement>().Where(x => System.Windows.Controls.Grid.GetColumn(x) == 1 && x is not System.Windows.Controls.Grid))
         {
             var target = el;
             target.IsVisibleChanged += (_, e) =>
