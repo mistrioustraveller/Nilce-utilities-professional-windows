@@ -19,7 +19,14 @@ public sealed class ProcessRunner : IProcessRunner
         return new WindowsPrincipal(id).IsInRole(WindowsBuiltInRole.Administrator);
     }
 
-    public async Task<RepairRunResult> RunAsync(string fileName, string arguments, TimeSpan timeout, IProgress<string>? output, CancellationToken ct)
+    public Task<RepairRunResult> RunAsync(string fileName, string arguments, TimeSpan timeout, IProgress<string>? output, CancellationToken ct)
+        => RunCoreAsync(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), fileName), fileName, arguments, timeout, output, ct);
+
+    /// <summary>For a specific installed tool such as Microsoft Defender's MpCmdRun.exe. The caller must pass a full path found on this computer.</summary>
+    public Task<RepairRunResult> RunAbsoluteAsync(string fullPath, string arguments, TimeSpan timeout, IProgress<string>? output, CancellationToken ct)
+        => RunCoreAsync(fullPath, Path.GetFileName(fullPath), arguments, timeout, output, ct);
+
+    private async Task<RepairRunResult> RunCoreAsync(string fullPath, string fileName, string arguments, TimeSpan timeout, IProgress<string>? output, CancellationToken ct)
     {
         var sw = Stopwatch.StartNew();
         // sfc.exe writes UTF-16; most other tools write in the OEM code page.
@@ -27,7 +34,7 @@ public sealed class ProcessRunner : IProcessRunner
             ? Encoding.Unicode
             : Encoding.GetEncoding(CultureInfo.CurrentCulture.TextInfo.OEMCodePage);
         string system = Environment.GetFolderPath(Environment.SpecialFolder.System);
-        var psi = new ProcessStartInfo(Path.Combine(system, fileName), arguments)
+        var psi = new ProcessStartInfo(fullPath, arguments)
         {
             UseShellExecute = false,
             CreateNoWindow = true,

@@ -1,0 +1,34 @@
+<UserControl x:Class="Nilce.App.Views.SecurityView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="26,22,26,16">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <TextBlock Text="Security Center" FontSize="28" FontWeight="SemiBold"/>
+        <TextBlock Grid.Row="1" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,12"
+                   Text="NILCE is not an antivirus. It shows the status of Microsoft Defender and Windows Firewall and starts Defender's own scans and updates. It never turns any protection off."/>
+        <WrapPanel Grid.Row="2" Margin="0,0,0,10">
+            <Button x:Name="RefreshButton" Content="Refresh status" Style="{StaticResource SecondaryButton}" Click="OnRefresh" Margin="0,0,10,8"/>
+            <Button x:Name="UpdateButton" Content="Update definitions" Style="{StaticResource SecondaryButton}" Click="OnUpdate" Margin="0,0,10,8"/>
+            <Button x:Name="QuickButton" Content="Quick scan" Style="{StaticResource PrimaryButton}" Click="OnQuick" Margin="0,0,10,8"/>
+            <Button x:Name="FullButton" Content="Full scan" Style="{StaticResource SecondaryButton}" Click="OnFull" Margin="0,0,10,8"/>
+            <Button x:Name="CancelButton" Content="Cancel scan" Style="{StaticResource SecondaryButton}" Click="OnCancel" Margin="0,0,10,8" IsEnabled="False"/>
+            <Button Content="Open Windows Security" Style="{StaticResource SecondaryButton}" Click="OnOpenWs" Margin="0,0,0,8"/>
+        </WrapPanel>
+        <Grid Grid.Row="3">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <ListBox x:Name="Findings" Background="Transparent" BorderThickness="0" ItemTemplate="{StaticResource FindingTemplate}" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Focusable="False"/>
+            <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,4,0,10">
+                <StackPanel>
+                    <ProgressBar x:Name="Busy" IsIndeterminate="True" Height="4" Visibility="Collapsed" Margin="0,0,0,8" Foreground="{StaticResource Cobalt}" Background="{StaticResource TrackBrush}" BorderThickness="0"/>
+                    <TextBlock x:Name="Result" FontWeight="SemiBold" TextWrapping="Wrap" Text="No scan has been run in this session."/>
+                </StackPanel>
+            </Border>
+            <DataGrid x:Name="Threats" Grid.Row="2">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Detected" Binding="{Binding When}" Width="150"/>
+                    <DataGridTextColumn Header="Threat" Binding="{Binding Name}" Width="*"/>
+                    <DataGridTextColumn Header="Active" Binding="{Binding ActiveText}" Width="70"/>
+                    <DataGridTextColumn Header="Location" Binding="{Binding Resources}" Width="3*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+    </Grid>
+</UserControl>

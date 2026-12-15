@@ -52,6 +52,11 @@
                     <RadioButton x:Name="NavStartup" Style="{StaticResource NavButton}" GroupName="nav" Content="Startup Manager"/>
                     <RadioButton x:Name="NavApps" Style="{StaticResource NavButton}" GroupName="nav" Content="Installed Apps"/>
                     <RadioButton x:Name="NavHardware" Style="{StaticResource NavButton}" GroupName="nav" Content="Hardware"/>
+                    <RadioButton x:Name="NavFiles" Style="{StaticResource NavButton}" GroupName="nav" Content="Large &amp; Duplicate Files"/>
+                    <RadioButton x:Name="NavPerformance" Style="{StaticResource NavButton}" GroupName="nav" Content="Performance Center"/>
+                    <RadioButton x:Name="NavSecurity" Style="{StaticResource NavButton}" GroupName="nav" Content="Security Center"/>
+                    <RadioButton x:Name="NavThreat" Style="{StaticResource NavButton}" GroupName="nav" Content="Threat Check"/>
+                    <RadioButton x:Name="NavAssistant" Style="{StaticResource NavButton}" GroupName="nav" Content="NILCE AI Assistant"/>
                 </StackPanel></ScrollViewer>
             </DockPanel>
         </Border>
@@ -189,5 +194,10 @@
         <views:StartupView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavStartup, Converter={StaticResource BoolVis}}"/>
         <views:AppsView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavApps, Converter={StaticResource BoolVis}}"/>
         <views:HardwareView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavHardware, Converter={StaticResource BoolVis}}"/>
+        <views:FilesView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavFiles, Converter={StaticResource BoolVis}}"/>
+        <views:PerformanceView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavPerformance, Converter={StaticResource BoolVis}}"/>
+        <views:SecurityView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavSecurity, Converter={StaticResource BoolVis}}"/>
+        <views:ThreatCheckView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavThreat, Converter={StaticResource BoolVis}}"/>
+        <views:AssistantView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavAssistant, Converter={StaticResource BoolVis}}"/>
     </Grid>
 </Window>

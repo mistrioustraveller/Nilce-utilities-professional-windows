@@ -196,6 +196,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             var checks = WindowsChecks.QuickScan(_probe);
             var result = await Task.Run(() => _engine.RunAsync(ScanMode.Quick, checks, progress, _scanCts.Token));
             _lastScan = result;
+            Infrastructure.AppState.LastScan = result;
             foreach (var f in result.Prioritized) Findings.Add(f);
 
             await RefreshStatusAsync();
@@ -203,6 +204,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             var perf = _live is null ? null : HealthScoreCalculator.CalculatePerformance(_live, _status, _cpuHistory.Count > 0 ? _cpuHistory.Average() : null);
             var report = new DiagnosticReport("NILCE Professional", typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.1.0",
                 DateTime.Now, Machine, result, health, perf);
+            Infrastructure.AppState.Health = health?.Score;
+            Infrastructure.AppState.Performance = perf?.Score;
             LastReportPath = ReportWriter.Save(report, AppPaths.Reports);
             _settings.LastScanAt = DateTime.Now;
             _settings.LastScanReportPath = LastReportPath;
