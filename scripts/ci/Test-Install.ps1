@@ -91,6 +91,7 @@ try {
   if (Test-Path $unins) {
     $up = Start-Process -FilePath $unins -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=`"$(Join-Path $ReportDir 'uninstall.log')`"" -Wait -PassThru
     Check 'Uninstall exit code is 0' ($up.ExitCode -eq 0) "exit=$($up.ExitCode)"
+    if ($up.ExitCode -ne 0) { Write-Host '----- uninstall.log -----'; Get-Content (Join-Path $ReportDir 'uninstall.log') -ErrorAction SilentlyContinue | Select-Object -Last 60 | ForEach-Object { Write-Host $_ }; Write-Host '----- end -----' }
     Start-Sleep -Seconds 2
     Check 'Program files removed' (-not (Test-Path $exe)) ''
     Check 'Installed Apps entry removed' (-not (Test-Path $uninstKey)) ''
