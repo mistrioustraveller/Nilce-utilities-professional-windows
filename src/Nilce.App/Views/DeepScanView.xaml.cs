@@ -58,7 +58,7 @@ public partial class DeepScanView : UserControl
             Empty.Visibility = Visibility.Collapsed;
             Headline.Visibility = Visibility.Visible;
             Headline.Text = result.Proposals.Count == 0 ? "No problems found. Your PC looks healthy."
-                : $"{result.Proposals.Count} problem(s) found: {crit} critical, {att} need attention. Select one and apply its repair.";
+                : $"{result.Proposals.Count} problem(s) found: {crit} critical, {att} need attention. Use the button on each card to apply its repair.";
             Headline.SetResourceReference(TextBlock.ForegroundProperty, crit > 0 ? "Crimson" : result.Proposals.Count > 0 ? "Amber" : "Emerald");
             Status.Text = result.Scan.WasCancelled ? "Scan cancelled; partial results shown." :
                 $"Finished in {result.Scan.Duration.TotalMinutes:0.0} min: {result.Proposals.Count} problem(s) with a proposed repair. Report saved: {_reportPath}" +

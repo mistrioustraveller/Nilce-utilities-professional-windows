@@ -1,6 +1,9 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:vm="clr-namespace:Nilce.App.ViewModels">
+    <Style TargetType="ListBox">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+    </Style>
     <Style TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI"/>
     </Style>
@@ -49,7 +52,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="bd" CornerRadius="8" Padding="10,4" Margin="0,1" Background="Transparent">
+                    <Border x:Name="bd" CornerRadius="8" Padding="10,3" Margin="0,1" Background="Transparent">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock x:Name="ic" Text="{TemplateBinding Tag}" FontFamily="Segoe MDL2 Assets" FontSize="15" Width="28" VerticalAlignment="Center" Foreground="{DynamicResource NavIcon}"/>
                             <TextBlock x:Name="lb" Text="{TemplateBinding Content}" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}"/>

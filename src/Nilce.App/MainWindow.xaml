@@ -44,7 +44,6 @@
                         <Button x:Name="ThemeButton" Content="Light / Dark" Style="{StaticResource SecondaryButton}" Margin="0,0,3,0" Padding="6,5" FontSize="11.5" Click="OnToggleTheme" ToolTip="Switch between light and dark mode"/>
                         <Button Content="Logs" Style="{StaticResource SecondaryButton}" Margin="3,0,0,0" Padding="6,5" FontSize="11.5" Command="{Binding OpenLogsCommand}" ToolTip="Open the log folder"/>
                     </UniformGrid>
-                    <TextBlock Text="{Binding Machine.ComputerName}" Foreground="{DynamicResource Muted}" FontSize="10.5" TextTrimming="CharacterEllipsis" Margin="4,6,0,0"/>
                 </StackPanel>
                 <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
                     <TextBox x:Name="NavSearch" Style="{StaticResource SearchBox}" FontSize="12.5" Padding="30,6,8,6" TextChanged="OnNavSearch" KeyDown="OnNavSearchKey" ToolTip="Find a tool (Ctrl+K)"/>
