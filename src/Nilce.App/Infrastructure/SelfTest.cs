@@ -94,7 +94,8 @@ public static class SelfTest
         entries.Add(new Entry("Environment: running elevated", true, admin.ToString()));
         if (admin)
         {
-            foreach (var id in new[] { "dism-check", "dns-flush" } // chkdsk was verified once (9 min), too slow to repeat on every build)
+            // chkdsk was verified once (9 min), too slow to repeat on every build
+            foreach (var id in new[] { "dism-check", "dns-flush" })
             {
                 var op = RepairCatalog.Get(id);
                 await Step($"Repair engine: {op.Title}", async () =>
