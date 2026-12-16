@@ -18,7 +18,7 @@ public static class PerfProbe
         {
             note?.Report($"Sampling processor load ({s}/6)...");
             await Task.Delay(1000, ct).ConfigureAwait(false);
-            var rows = await Task.Run(sampler.Sample, ct).ConfigureAwait(false);
+            var rows = (await Task.Run(sampler.Sample, ct).ConfigureAwait(false)).Where(r => r.Id != Environment.ProcessId).ToList(); // NILCE's own sampling is not a finding
             samples.Add(Math.Min(100, rows.Where(r => !r.Name.Equals("Idle", StringComparison.OrdinalIgnoreCase)).Sum(r => r.CpuPercent)));
             foreach (var r in rows.Where(r => r.CpuPercent > 0 && !r.Name.Equals("Idle", StringComparison.OrdinalIgnoreCase)))
             {

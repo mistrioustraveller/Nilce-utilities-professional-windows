@@ -55,6 +55,7 @@
                     <TextBlock Text="SCAN &amp; FIX" Style="{StaticResource NavHeader}"/>
                     <RadioButton x:Name="NavDeep" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE721;" Content="Deep Scan"/>
                     <RadioButton x:Name="NavScan" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE9D2;" Content="Smart Scan"/>
+                                        <RadioButton x:Name="NavAiLab" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE9D2;" Content="AI Performance Lab"/>
                     <RadioButton x:Name="NavRepair" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE90F;" Content="Windows Repair"/>
                     <TextBlock Text="OPTIMIZE" Style="{StaticResource NavHeader}"/>
                     <RadioButton x:Name="NavOptimize" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE945;" Content="Optimize PC"/>
@@ -73,7 +74,6 @@
                     <RadioButton x:Name="NavHardware" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE770;" Content="Hardware"/>
                     <RadioButton x:Name="NavNetwork" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE774;" Content="Network"/>
                     <TextBlock Text="ASSISTANT" Style="{StaticResource NavHeader}"/>
-                    <RadioButton x:Name="NavAiLab" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE9D2;" Content="AI Performance Lab"/>
                     <RadioButton x:Name="NavAssistant" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE8BD;" Content="NILCE AI Assistant"/>
                 </StackPanel></ScrollViewer>
             </DockPanel>
