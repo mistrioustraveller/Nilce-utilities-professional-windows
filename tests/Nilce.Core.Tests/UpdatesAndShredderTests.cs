@@ -69,3 +69,60 @@ public class PerfAnalystTests
         Assert.Null(r.Score);
     }
 }
+
+public class TaskCenterTests
+{
+    [Fact]
+    public async Task HeavyJobsRunOneAtATime()
+    {
+        var tc = new Nilce.Core.Tasks.TaskCenter();
+        int running = 0, maxRunning = 0;
+        async Task<string> Work(IProgress<string> p, CancellationToken ct)
+        {
+            int n = Interlocked.Increment(ref running);
+            lock (tc) maxRunning = Math.Max(maxRunning, n);
+            await Task.Delay(80, ct);
+            Interlocked.Decrement(ref running);
+            return "ok";
+        }
+        await Task.WhenAll(tc.RunAsync("a", true, Work), tc.RunAsync("b", true, Work), tc.RunAsync("c", true, Work));
+        Assert.Equal(1, maxRunning);
+        Assert.All(tc.Snapshot(), r => Assert.Equal(Nilce.Core.Tasks.JobState.Done, r.State));
+    }
+
+    [Fact]
+    public async Task LightJobsRunTogether()
+    {
+        var tc = new Nilce.Core.Tasks.TaskCenter();
+        int running = 0, maxRunning = 0;
+        async Task<string> Work(IProgress<string> p, CancellationToken ct)
+        {
+            int n = Interlocked.Increment(ref running);
+            lock (tc) maxRunning = Math.Max(maxRunning, n);
+            await Task.Delay(150, ct);
+            Interlocked.Decrement(ref running);
+            return "ok";
+        }
+        await Task.WhenAll(tc.RunAsync("a", false, Work), tc.RunAsync("b", false, Work));
+        Assert.Equal(2, maxRunning);
+    }
+
+    [Fact]
+    public async Task QueuedJobCanBeCancelledAndFailureIsReported()
+    {
+        var tc = new Nilce.Core.Tasks.TaskCenter();
+        var gate = new TaskCompletionSource();
+        var first = tc.RunAsync("first", true, async (p, ct) => { await gate.Task; return "ok"; });
+        await Task.Delay(50);
+        var second = tc.RunAsync("second", true, (p, ct) => Task.FromResult("never"));
+        await Task.Delay(50);
+        Assert.True(tc.Cancel(tc.Snapshot().First(r => r.Name == "second").Id));
+        var s = await second;
+        Assert.Equal(Nilce.Core.Tasks.JobState.Cancelled, s.State);
+        gate.SetResult();
+        await first;
+        var bad = await tc.RunAsync("bad", false, (p, ct) => throw new InvalidOperationException("boom"));
+        Assert.Equal(Nilce.Core.Tasks.JobState.Failed, bad.State);
+        Assert.Equal("boom", bad.Message);
+    }
+}

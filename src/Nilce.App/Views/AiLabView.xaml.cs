@@ -35,10 +35,17 @@ public partial class AiLabView : UserControl
         _busy = true; AnalyzeButton.IsEnabled = false; OptimizeButton.IsEnabled = false;
         try
         {
-            var ctx = await AppState.BuildContextAsync();
+            PerfInput? input = null;
+            var job = await Nilce.Core.Tasks.TaskCenter.Shared.RunAsync("AI Performance analysis", true, async (jobNote, ct) =>
+            {
+                var ctx = await AppState.BuildContextAsync();
+                var settings0 = NilceSettings.Load();
+                var note0 = new Progress<string>(m => { Status.Text = m; jobNote.Report(m); });
+                input = await PerfProbe.MeasureAsync(ctx, settings0.LastCpuThroughputMBps, note0, ct);
+                return "Analysis finished";
+            });
+            if (input is null) { Status.Text = job.State == Nilce.Core.Tasks.JobState.Cancelled ? "Analysis cancelled." : "Analysis failed: " + job.Message; return; }
             var settings = NilceSettings.Load();
-            var note = new Progress<string>(m => Status.Text = m);
-            var input = await PerfProbe.MeasureAsync(ctx, settings.LastCpuThroughputMBps, note, CancellationToken.None);
             _report = PerfAnalyst.Analyze(input);
             if (input.ThroughputMBps is { } t) { settings.LastCpuThroughputMBps = t; try { settings.Save(); } catch (Exception ex) { Log.Warn("Could not save settings: " + ex.Message); } }
             Gauge.Value = _report.Score;

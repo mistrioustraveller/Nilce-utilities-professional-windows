@@ -69,7 +69,7 @@ public partial class MainWindow : Window
             {
                 "nav:processes" => NavProcesses, "nav:startup" => NavStartup, "nav:cleanup" => NavCleanup, "nav:repair" => NavRepair,
                 "nav:network" => NavNetwork, "nav:security" => NavSecurity, "nav:threat" => NavThreat, "nav:performance" => NavPerformance,
-                "nav:hardware" => NavHardware, "nav:deepscan" => NavDeep, "nav:optimize" => NavOptimize, "nav:apps" => NavApps, "nav:updates" => NavUpdates, "nav:ailab" => NavAiLab, "nav:files" => NavFiles, _ => null,
+                "nav:hardware" => NavHardware, "nav:deepscan" => NavDeep, "nav:optimize" => NavOptimize, "nav:apps" => NavApps, "nav:updates" => NavUpdates, "nav:tasks" => NavTasks, "nav:ailab" => NavAiLab, "nav:files" => NavFiles, _ => null,
             };
             if (target is not null) target.IsChecked = true;
         });

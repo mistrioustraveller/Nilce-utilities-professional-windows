@@ -42,9 +42,14 @@ public partial class DeepScanView : UserControl
         if (_cts is not null) return;
         _cts = new CancellationTokenSource();
         StartButton.IsEnabled = false; CancelButton.IsEnabled = true; FixResult.Text = ""; Grid.ItemsSource = null; Headline.Visibility = Visibility.Collapsed; Empty.Visibility = Visibility.Collapsed;
-        var progress = new Progress<ScanProgress>(p => { Bar.Value = p.Percent; Status.Text = $"{p.CurrentOperation}  ({p.CompletedChecks}/{p.TotalChecks}, {p.Elapsed:mm\\:ss})"; });
+        IProgress<string>? jobNote = null;
+        var progress = new Progress<ScanProgress>(p => { jobNote?.Report($"{p.Percent:0}% - {p.CurrentOperation}"); Bar.Value = p.Percent; Status.Text = $"{p.CurrentOperation}  ({p.CompletedChecks}/{p.TotalChecks}, {p.Elapsed:mm\\:ss})"; });
         try
         {
+            var job = await Nilce.Core.Tasks.TaskCenter.Shared.RunAsync("Deep Scan", true, async (note, jct) =>
+            {
+            jobNote = note;
+            using var reg = jct.Register(() => _cts?.Cancel());
             var result = await Task.Run(() => DeepScanRunner.RunAsync(AppState.Probe, options, progress, _cts.Token));
             AppState.LastScan = result.Scan;
             _reportPath = DeepScanReport.Save(result, AppPaths.Reports);
@@ -63,6 +68,9 @@ public partial class DeepScanView : UserControl
             Status.Text = result.Scan.WasCancelled ? "Scan cancelled; partial results shown." :
                 $"Finished in {result.Scan.Duration.TotalMinutes:0.0} min: {result.Proposals.Count} problem(s) with a proposed repair. Report saved: {_reportPath}" +
                 (result.NotRun.Count > 0 ? $"  Not run: {string.Join("; ", result.NotRun)}" : "");
+            return Status.Text;
+            });
+            if (job.State == Nilce.Core.Tasks.JobState.Failed) Status.Text = "Deep scan failed: " + job.Message;
         }
         catch (Exception ex) { Log.Error("Deep scan", ex); Status.Text = "Deep scan failed: " + ex.Message; }
         finally { _cts.Dispose(); _cts = null; StartButton.IsEnabled = true; CancelButton.IsEnabled = false; }

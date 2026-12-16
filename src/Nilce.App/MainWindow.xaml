@@ -69,6 +69,7 @@
                     <RadioButton x:Name="NavThreat" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE7BA;" Content="Threat Check"/>
                     <RadioButton x:Name="NavShred" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE74D;" Content="File Shredder"/>
                     <TextBlock Text="SYSTEM INFO" Style="{StaticResource NavHeader}"/>
+                    <RadioButton x:Name="NavTasks" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE9F9;" Content="Task Center"/>
                     <RadioButton x:Name="NavProcesses" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE9F9;" Content="Process Manager"/>
                     <RadioButton x:Name="NavApps" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE71D;" Content="Installed Apps"/>
                     <RadioButton x:Name="NavHardware" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE770;" Content="Hardware"/>
@@ -230,6 +231,7 @@
         <views:AiLabView x:Name="AiLab" Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavAiLab, Converter={StaticResource BoolVis}}"/>
         <views:UpdatesView x:Name="Updates" Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavUpdates, Converter={StaticResource BoolVis}}"/>
         <views:ShredderView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavShred, Converter={StaticResource BoolVis}}"/>
+        <views:TasksView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavTasks, Converter={StaticResource BoolVis}}"/>
         <views:AssistantView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavAssistant, Converter={StaticResource BoolVis}}"/>
         <!-- First-run intro: full hero panel -->
         <Grid x:Name="Welcome" Grid.ColumnSpan="2" Background="#050705" Visibility="Collapsed" Panel.ZIndex="50">

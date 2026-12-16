@@ -28,9 +28,14 @@ public partial class OptimizeView : UserControl
     private async Task Guard(string label, Func<Task> body)
     {
         if (_busy) return;
-        _busy = true; Status.Text = label + " ...";
+        _busy = true; Status.Text = label + " ... (see Task Center if it waits for another heavy task)";
         foreach (var b in new[] { AllButton, CpuButton, RamButton, DiskButton, SysButton }) b.IsEnabled = false;
-        try { await body(); Status.Text = "Done. Compare the Before and After columns below."; }
+        try
+        {
+            var job = await Nilce.Core.Tasks.TaskCenter.Shared.RunAsync("Optimize: " + label, true, async (note, ct) => { note.Report(label); await body(); return "Finished"; });
+            Status.Text = job.State == Nilce.Core.Tasks.JobState.Done ? "Done. Compare the Before and After columns below."
+                : job.State == Nilce.Core.Tasks.JobState.Cancelled ? "Cancelled." : "Failed: " + job.Message;
+        }
         catch (Exception ex) { Log.Error("Optimize", ex); Status.Text = "Failed: " + ex.Message; }
         finally { foreach (var b in new[] { AllButton, CpuButton, RamButton, DiskButton, SysButton }) b.IsEnabled = true; _busy = false; }
     }
