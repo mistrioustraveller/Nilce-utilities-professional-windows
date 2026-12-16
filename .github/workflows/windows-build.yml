@@ -56,6 +56,26 @@ jobs:
         shell: pwsh
         run: ./scripts/ci/Test-InstallerFile.ps1 -Path artifacts\installer\NILCE_Professional_Setup.exe
 
+      - name: Capture the real installer welcome screen
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          New-Item -ItemType Directory -Force artifacts\screenshots | Out-Null
+          $p = Start-Process -FilePath "$PWD\artifacts\installer\NILCE_Professional_Setup.exe" -ArgumentList "/LANG=english" -PassThru
+          Start-Sleep -Seconds 12
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $f = "$PWD\artifacts\screenshots\00-InstallerWelcome.png"; $bmp.Save($f, [System.Drawing.Imaging.ImageFormat]::Png)
+          Write-Host "SHOT-BEGIN 00-InstallerWelcome.png"
+          $t = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f))
+          for ($i = 0; $i -lt $t.Length; $i += 3000) { Write-Host ("SHOT " + $t.Substring($i, [Math]::Min(3000, $t.Length - $i))) }
+          Write-Host "SHOT-END"
+          Get-Process | Where-Object { $_.ProcessName -like 'NILCE_Professional_Setup*' -or $_.ProcessName -like '*.tmp' } | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 3
+
       - name: Install, verify, smoke test, uninstall
         shell: pwsh
         timeout-minutes: 35
