@@ -72,6 +72,8 @@ public class PerfAnalystTests
 
 public class TaskCenterTests
 {
+    public TaskCenterTests() => Nilce.Core.AppPaths.OverrideRoot(Path.Combine(Path.GetTempPath(), "nilce-tests-" + Guid.NewGuid().ToString("N")));
+
     [Fact]
     public async Task HeavyJobsRunOneAtATime()
     {
