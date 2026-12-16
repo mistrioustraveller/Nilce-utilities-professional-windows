@@ -17,6 +17,47 @@ public partial class MainWindow : Window
         if (!_vm.Settings.FirstRunDone && !App.ScreenshotMode) Welcome.Visibility = Visibility.Visible;
         PreviewKeyDown += OnShortcut;
         Loaded += (_, _) => WireTransitions();
+        Welcome.IsVisibleChanged += (_, e) => { if (e.NewValue is true) StartWelcomeMotion(); };
+    }
+
+    /// <summary>Intro motion: slow zoom on the artwork, pulsing glow behind the logo, a scan line sweeping down,
+    /// staggered slide-in of the copy and a breathing glow on the main button. Skipped when animations are off.</summary>
+    private void StartWelcomeMotion()
+    {
+        if (!_vm.AnimationsEnabled) return;
+        var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
+        var forever = System.Windows.Media.Animation.RepeatBehavior.Forever;
+
+        var zoom = new System.Windows.Media.ScaleTransform(1.0, 1.0);
+        WelcomeHero.RenderTransform = zoom;
+        var z = new System.Windows.Media.Animation.DoubleAnimation(1.0, 1.06, TimeSpan.FromSeconds(14)) { AutoReverse = true, RepeatBehavior = forever };
+        zoom.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty, z);
+        zoom.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty, z);
+
+        WelcomeGlow.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0.25, 0.8, TimeSpan.FromSeconds(2.4))
+        { AutoReverse = true, RepeatBehavior = forever, EasingFunction = new System.Windows.Media.Animation.SineEase() });
+
+        var sweep = new System.Windows.Media.TranslateTransform();
+        WelcomeScanLine.RenderTransform = sweep;
+        double h = Math.Max(400, Welcome.ActualHeight);
+        sweep.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
+            new System.Windows.Media.Animation.DoubleAnimation(0, h, TimeSpan.FromSeconds(5.5)) { RepeatBehavior = forever });
+
+        int i = 0;
+        foreach (var child in WelcomeContent.Children.OfType<FrameworkElement>())
+        {
+            var tt = new System.Windows.Media.TranslateTransform(-36, 0);
+            child.RenderTransform = tt;
+            var begin = TimeSpan.FromMilliseconds(80 + i * 110);
+            child.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(420)) { BeginTime = begin });
+            tt.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,
+                new System.Windows.Media.Animation.DoubleAnimation(-36, 0, TimeSpan.FromMilliseconds(520)) { BeginTime = begin, EasingFunction = ease });
+            i++;
+        }
+
+        if (WelcomeStartBtn.Effect is System.Windows.Media.Effects.DropShadowEffect glow)
+            glow.BeginAnimation(System.Windows.Media.Effects.DropShadowEffect.BlurRadiusProperty,
+                new System.Windows.Media.Animation.DoubleAnimation(6, 28, TimeSpan.FromSeconds(1.3)) { AutoReverse = true, RepeatBehavior = forever, BeginTime = TimeSpan.FromMilliseconds(900) });
     }
 
     private void OnAction(string id)
@@ -43,7 +84,14 @@ public partial class MainWindow : Window
             target.IsVisibleChanged += (_, e) =>
             {
                 if (e.NewValue is true)
-                    target.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)));
+                {
+                    target.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)));
+                    var slide = new System.Windows.Media.TranslateTransform(0, 16);
+                    target.RenderTransform = slide;
+                    slide.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
+                        new System.Windows.Media.Animation.DoubleAnimation(16, 0, TimeSpan.FromMilliseconds(320))
+                        { EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut } });
+                }
             };
         }
     }
