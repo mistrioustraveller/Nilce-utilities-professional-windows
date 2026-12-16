@@ -21,6 +21,7 @@
   <ItemGroup>
     <Resource Include="Assets\nilce-logo.png" />
     <Resource Include="Assets\nilce.ico" />
+    <Resource Include="Assets\hero.jpg" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="System.Drawing.Common" Version="8.0.10" />
