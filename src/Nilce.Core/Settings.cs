@@ -10,6 +10,7 @@ public sealed class NilceSettings
     public DateTime? LastScanAt { get; set; }
     public string? LastScanReportPath { get; set; }
     public DateTime? LastOptimizationAt { get; set; }
+    public double? LastCpuThroughputMBps { get; set; }
 
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 

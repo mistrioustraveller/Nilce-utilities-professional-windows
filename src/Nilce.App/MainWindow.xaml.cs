@@ -69,7 +69,7 @@ public partial class MainWindow : Window
             {
                 "nav:processes" => NavProcesses, "nav:startup" => NavStartup, "nav:cleanup" => NavCleanup, "nav:repair" => NavRepair,
                 "nav:network" => NavNetwork, "nav:security" => NavSecurity, "nav:threat" => NavThreat, "nav:performance" => NavPerformance,
-                "nav:hardware" => NavHardware, "nav:deepscan" => NavDeep, "nav:optimize" => NavOptimize, "nav:apps" => NavApps, "nav:files" => NavFiles, _ => null,
+                "nav:hardware" => NavHardware, "nav:deepscan" => NavDeep, "nav:optimize" => NavOptimize, "nav:apps" => NavApps, "nav:updates" => NavUpdates, "nav:ailab" => NavAiLab, "nav:files" => NavFiles, _ => null,
             };
             if (target is not null) target.IsChecked = true;
         });
@@ -218,12 +218,14 @@ public partial class MainWindow : Window
             if (rb == NavScan) { OnScanFromOverview(this, new RoutedEventArgs()); }
             if (rb == NavDeep) await DeepScan.RunScanAsync(new Nilce.Windows.Modules.DeepScanOptions(IncludeLongChecks: false, IncludeDefenderScan: false));
             if (rb == NavOptimize) await Optimize.RunAllNoPromptAsync();
+            if (rb == NavAiLab) await AiLab.AnalyzeAsync();
+            if (rb == NavUpdates) await Updates.CheckAsync();
             await Task.Delay(rb == NavScan ? 30000 : 3500);
             string name = new string(rb.Content?.ToString()?.Where(char.IsLetterOrDigit).ToArray() ?? Array.Empty<char>());
             Shot(name);
         }
         Infrastructure.ThemeManager.Apply(true);
-        foreach (var rb in new[] { NavOverview, NavDeep, NavOptimize, NavSecurity, NavAssistant })
+        foreach (var rb in new[] { NavOverview, NavDeep, NavOptimize, NavSecurity, NavAiLab, NavAssistant })
         {
             rb.IsChecked = true; await Task.Delay(2500);
             Shot("LIGHT-" + new string(rb.Content?.ToString()?.Where(char.IsLetterOrDigit).ToArray() ?? Array.Empty<char>()));

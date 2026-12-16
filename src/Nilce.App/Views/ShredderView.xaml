@@ -1,0 +1,18 @@
+<UserControl x:Class="Nilce.App.Views.ShredderView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ctl="clr-namespace:Nilce.App.Controls">
+    <Grid Margin="26,22,26,16">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <TextBlock Text="FILE SHREDDER" Style="{StaticResource PageTitle}"/>
+        <TextBlock Grid.Row="1" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,6,0,12"
+                   Text="Permanently destroy private files: NILCE overwrites the contents with random data three times, then deletes the file. It cannot be undone and the file does not go to the Recycle Bin."/>
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <StackPanel>
+                <WrapPanel>
+                    <Button ctl:Icon.Glyph="&#xE838;" Content="Choose files to shred" Style="{StaticResource PrimaryButton}" Click="OnChoose" Margin="0,0,10,8"/>
+                </WrapPanel>
+                <TextBlock x:Name="Result" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="Nothing shredded yet."/>
+                <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12"
+                           Text="Honest limit: on SSDs and in cloud-synced folders (OneDrive, Dropbox) an overwrite cannot reach every copy. For those, full-disk encryption (BitLocker) is the reliable protection."/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

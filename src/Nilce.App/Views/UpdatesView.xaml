@@ -1,0 +1,21 @@
+<UserControl x:Class="Nilce.App.Views.UpdatesView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ctl="clr-namespace:Nilce.App.Controls">
+    <Grid Margin="26,22,26,16">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <TextBlock Text="SOFTWARE UPDATES" Style="{StaticResource PageTitle}"/>
+        <TextBlock Grid.Row="1" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,6,0,12"
+                   Text="Outdated programs are a common way malware gets in. NILCE asks the Windows Package Manager (winget) which of your programs have a newer version, and updates only the ones you choose. Nothing is installed without your click."/>
+        <WrapPanel Grid.Row="2" Margin="0,0,0,8">
+            <Button ctl:Icon.Glyph="&#xE72C;" Content="Check for updates" Style="{StaticResource PrimaryButton}" Click="OnCheck" Margin="0,0,10,8"/>
+            <Button x:Name="UpdateButton" ctl:Icon.Glyph="&#xE896;" Content="Update selected" Style="{StaticResource SecondaryButton}" Click="OnUpdate" IsEnabled="False" Margin="0,0,10,8"/>
+            <TextBlock x:Name="Status" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="6,0,0,8" Text="Press Check for updates."/>
+        </WrapPanel>
+        <DataGrid Grid.Row="3" x:Name="Table" SelectionChanged="OnSelect">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Program" Binding="{Binding Name}" Width="2*"/>
+                <DataGridTextColumn Header="Id" Binding="{Binding Id}" Width="2*"/>
+                <DataGridTextColumn Header="Installed" Binding="{Binding Current}" Width="*"/>
+                <DataGridTextColumn Header="Available" Binding="{Binding Available}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

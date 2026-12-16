@@ -1,4 +1,4 @@
-<UserControl x:Class="Nilce.App.Views.ThreatCheckView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<UserControl x:Class="Nilce.App.Views.ThreatCheckView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ctl="clr-namespace:Nilce.App.Controls">
     <Grid Margin="26,22,26,16">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
         <TextBlock Text="THREAT CHECK" Style="{StaticResource PageTitle}"/>
@@ -6,9 +6,9 @@
                    Text="NILCE inspects running and startup programs for suspicious traits: missing digital signature, odd locations, names that imitate Windows files. This is not an antivirus and cannot confirm malware. Every flag lists its reasons, and Microsoft Defender gives the real verdict."/>
         <WrapPanel Grid.Row="2" Margin="0,0,0,10">
             <Button x:Name="AnalyzeButton" Content="Analyse programs" Style="{StaticResource PrimaryButton}" Click="OnAnalyze" Margin="0,0,10,8"/>
-            <Button Content="Scan selected with Defender" Style="{StaticResource SecondaryButton}" Click="OnDefenderScan" Margin="0,0,10,8"/>
-            <Button Content="End process" Style="{StaticResource SecondaryButton}" Click="OnEnd" Margin="0,0,10,8"/>
-            <Button Content="Disable at startup" Style="{StaticResource SecondaryButton}" Click="OnDisableStartup" Margin="0,0,10,8"/>
+            <Button ctl:Icon.Glyph="&#xE721;" Content="Scan selected with Defender" Style="{StaticResource SecondaryButton}" Click="OnDefenderScan" Margin="0,0,10,8"/>
+            <Button ctl:Icon.Glyph="&#xE711;" Content="End process" Style="{StaticResource SecondaryButton}" Click="OnEnd" Margin="0,0,10,8"/>
+            <Button ctl:Icon.Glyph="&#xE7E8;" Content="Disable at startup" Style="{StaticResource SecondaryButton}" Click="OnDisableStartup" Margin="0,0,10,8"/>
             <Button Content="Show file location" Style="{StaticResource SecondaryButton}" Click="OnLocate" Margin="0,0,10,8"/>
             <CheckBox x:Name="OnlyFlagged" Content="Only show flagged" IsChecked="True" Margin="6,8,0,0" Checked="OnFilter" Unchecked="OnFilter"/>
         </WrapPanel>
