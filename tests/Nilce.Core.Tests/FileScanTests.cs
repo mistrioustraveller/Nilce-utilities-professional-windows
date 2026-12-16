@@ -3,15 +3,18 @@ using Xunit;
 
 namespace Nilce.Core.Tests;
 
-public class FileScanTests
+public class FileScanTests : IDisposable
 {
+    private readonly List<string> _made = new();
+    public void Dispose() { foreach (var d in _made) { try { Directory.Delete(d, true); } catch (IOException) { } } }
+
     private sealed class Collect : IProgress<FileScanProgress>
     {
         public List<FileScanProgress> Items = new();
         public void Report(FileScanProgress v) { lock (Items) Items.Add(v); }
     }
 
-    private static string Make()
+    private string Make()
     {
         string root = Path.Combine(Path.GetTempPath(), "nilce-scan-" + Guid.NewGuid().ToString("N"), "Downloads");
         Directory.CreateDirectory(Path.Combine(root, "sub", "deeper"));
@@ -19,6 +22,7 @@ public class FileScanTests
         File.WriteAllText(Path.Combine(root, "sub", "photo.jpg"), "x");
         File.WriteAllText(Path.Combine(root, "sub", "deeper", "invoice.pdf.exe"), "x");
         File.WriteAllText(Path.Combine(root, "sub", "tool.exe"), "x");
+        _made.Add(Path.GetDirectoryName(root)!);
         return root;
     }
 
