@@ -18,6 +18,9 @@ public sealed record ProposalRow(string Level, string Title, string Detail, stri
         FixKind.Cleanup => "Clean now",
         FixKind.Optimize => "Optimize",
         FixKind.Defender => "Run with Defender",
+        FixKind.Quarantine => "Quarantine",
+        FixKind.ResetProxy => "Turn proxy off",
+        FixKind.CleanHosts => "Clean hosts file",
         _ => "Apply repair",
     };
 }

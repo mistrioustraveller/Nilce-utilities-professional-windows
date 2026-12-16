@@ -3,7 +3,7 @@ using Nilce.Core.Scanning;
 namespace Nilce.Core.DeepScan;
 
 /// <summary>How a proposed fix is carried out. Everything except Manual maps to an allowlisted NILCE operation.</summary>
-public enum FixKind { Repair, Cleanup, Optimize, Defender, Navigate, Manual }
+public enum FixKind { Repair, Cleanup, Optimize, Defender, Navigate, Manual, Quarantine, ResetProxy, CleanHosts }
 
 /// <summary>A concrete repair proposal for one problem found by a scan.</summary>
 public sealed record Proposal(

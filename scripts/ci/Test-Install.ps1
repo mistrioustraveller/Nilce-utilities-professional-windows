@@ -87,6 +87,8 @@ try {
   if ($logs.Count -ge 1) {
     $errs = @(Select-String -Path $logs[0].FullName -Pattern '\[ERROR\]' -SimpleMatch:$false)
     Check 'No ERROR entries in application log' ($errs.Count -eq 0) "errors=$($errs.Count)"
+    foreach ($e in ($errs | Select-Object -First 5)) { Write-Host ("APPLOG: " + $e.Line) }
+    if ($errs.Count -gt 0) { Get-Content $logs[0].FullName -Tail 40 | ForEach-Object { Write-Host ("APPLOG-TAIL: " + $_) } }
     Copy-Item $logs[0].FullName (Join-Path $ReportDir 'app.log') -ErrorAction SilentlyContinue
   }
 

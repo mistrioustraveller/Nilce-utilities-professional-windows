@@ -67,6 +67,7 @@
                     <TextBlock Text="PROTECT" Style="{StaticResource NavHeader}"/>
                     <RadioButton x:Name="NavSecurity" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xEA18;" Content="Security Center"/>
                     <RadioButton x:Name="NavThreat" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE7BA;" Content="Threat Check"/>
+                    <RadioButton x:Name="NavGuard" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xEA18;" Content="AI Security Guard"/>
                     <RadioButton x:Name="NavShred" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE74D;" Content="File Shredder"/>
                     <TextBlock Text="SYSTEM INFO" Style="{StaticResource NavHeader}"/>
                     <RadioButton x:Name="NavTasks" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE9F9;" Content="Task Center"/>
@@ -75,6 +76,7 @@
                     <RadioButton x:Name="NavHardware" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE770;" Content="Hardware"/>
                     <RadioButton x:Name="NavNetwork" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE774;" Content="Network"/>
                     <TextBlock Text="ASSISTANT" Style="{StaticResource NavHeader}"/>
+                    <RadioButton x:Name="NavDoctor" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE8BD;" Content="AI Doctor"/>
                     <RadioButton x:Name="NavAssistant" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE8BD;" Content="NILCE AI Assistant"/>
                 </StackPanel></ScrollViewer>
             </DockPanel>
@@ -232,6 +234,8 @@
         <views:UpdatesView x:Name="Updates" Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavUpdates, Converter={StaticResource BoolVis}}"/>
         <views:ShredderView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavShred, Converter={StaticResource BoolVis}}"/>
         <views:TasksView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavTasks, Converter={StaticResource BoolVis}}"/>
+        <views:AiGuardView x:Name="AiGuard" Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavGuard, Converter={StaticResource BoolVis}}"/>
+        <views:AiDoctorView x:Name="AiDoctor" Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavDoctor, Converter={StaticResource BoolVis}}"/>
         <views:AssistantView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavAssistant, Converter={StaticResource BoolVis}}"/>
         <!-- First-run intro: full hero panel -->
         <Grid x:Name="Welcome" Grid.ColumnSpan="2" Background="#050705" Visibility="Collapsed" Panel.ZIndex="50">

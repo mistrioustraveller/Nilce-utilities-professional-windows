@@ -47,6 +47,42 @@ public static class FixExecutor
                 var a = rep.Verification ?? rep.Assessment;
                 return $"{rep.Assessment.Verdict}: {rep.Assessment.Summary}" + (rep.Verification is null ? "" : $" Verification: {rep.Verification.Summary}") + (op.MayNeedRestart ? " A restart may be needed." : "");
             }
+            case FixKind.Quarantine:
+            {
+                string path = (p.ActionId ?? "").Split('|', 2).ElementAtOrDefault(1) ?? "";
+                if (path.Length == 0) return "No file was given.";
+                if (!Ui.Confirm($"Move this file to quarantine?\n\n{path}\n\nThe program is stopped and the file is moved (not deleted). You can restore it from the AI Security Guard screen.")) return "Cancelled. Nothing was moved.";
+                return await Task.Run(() => GuardCollector.Quarantine(path), ct);
+            }
+            case FixKind.ResetProxy:
+            {
+                var (en, server, pac) = GuardCollector.ReadProxy();
+                if (!Ui.Confirm($"Turn off the browser proxy ({server ?? pac ?? "unknown"})?\n\nIf you or your employer set it up on purpose, choose No.")) return "Cancelled.";
+                return GuardCollector.ResetProxy();
+            }
+            case FixKind.CleanHosts:
+            {
+                var (err, removed) = GuardCollector.CleanHosts(false);
+                if (err is not null) return err;
+                if (removed.Count == 0) return "The hosts file has nothing suspicious.";
+                if (!Ui.IsElevated)
+                {
+                    if (Ui.Confirm("Cleaning the hosts file needs administrator rights. Restart NILCE as administrator now?")) Ui.RestartAsAdministrator();
+                    return "Waiting for administrator rights.";
+                }
+                if (!Ui.Confirm($"Remove these {removed.Count} line(s) from the hosts file?\n\n{string.Join("\n", removed.Take(8).Select(l => l.Trim()))}\n\nA backup copy is saved first.")) return "Cancelled.";
+                var (err2, done) = GuardCollector.CleanHosts(true);
+                return err2 ?? $"Removed {done.Count} suspicious line(s). A backup of the old file was saved next to it.";
+            }
+            case FixKind.Defender when (p.ActionId ?? "").StartsWith("defender:file|"):
+            {
+                string? mp = DefenderActions.FindMpCmdRun();
+                string path = (p.ActionId ?? "").Split('|', 2)[1];
+                if (mp is null) return "Microsoft Defender's scanner was not found on this computer.";
+                if (!File.Exists(path) || path.Contains('"')) return "The file no longer exists.";
+                var r = await new ProcessRunner().RunAbsoluteAsync(mp, $"-Scan -ScanType 3 -File \"{path}\"", TimeSpan.FromMinutes(10), null, ct);
+                return SecurityAssess.AssessScan(r).Summary + " If Defender found something, follow its remediation in Windows Security > Protection history.";
+            }
             case FixKind.Defender:
             {
                 string? mp = DefenderActions.FindMpCmdRun();

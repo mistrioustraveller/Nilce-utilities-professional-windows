@@ -64,7 +64,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="bd" CornerRadius="0" Padding="10,2" Margin="0,0" Background="Transparent" BorderThickness="3,0,0,0" BorderBrush="Transparent">
+                    <Border x:Name="bd" CornerRadius="0" Padding="10,1.5" Margin="0,0" Background="Transparent" BorderThickness="3,0,0,0" BorderBrush="Transparent">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock x:Name="ic" Text="{TemplateBinding Tag}" FontFamily="Segoe MDL2 Assets" FontSize="15" Width="28" VerticalAlignment="Center" Foreground="{DynamicResource NavIcon}"/>
                             <TextBlock x:Name="lb" Text="{TemplateBinding Content}" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}"/>
