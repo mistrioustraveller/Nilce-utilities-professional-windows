@@ -29,6 +29,7 @@ UninstallDisplayName={#AppName}
 UninstallDisplayIcon={app}\{#AppExe}
 SetupIconFile=nilce.ico
 WizardStyle=modern
+DisableWelcomePage=no
 WizardImageFile=art\wizard-large.bmp
 WizardSmallImageFile=art\wizard-small.bmp
 OutputDir={#OutputDir}
