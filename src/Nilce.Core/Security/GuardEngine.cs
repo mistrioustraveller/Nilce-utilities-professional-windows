@@ -69,20 +69,7 @@ public static class GuardEngine
         Proposal P(string id, string title, string detail, Severity sev, string fix, FixKind kind, string? action, bool admin, string risk) =>
             new(id, title, detail, sev, ScanCategory.Security, fix, kind, action, admin, risk);
 
-        foreach (var r in g.Programs.Where(x => x.Level >= SuspicionLevel.Medium && !string.IsNullOrEmpty(x.Item.Path)))
-        {
-            string name = r.Item.Name, why = string.Join(" ", r.Reasons);
-            bool stalker = Stalkerware.Any(s => name.Replace(" ", "").Replace("-", "").ToLowerInvariant().Contains(s.Replace(" ", "")));
-            if (stalker)
-                list.Add(P("guard.stalkerware", $"Known spyware name: {name}", $"{name} matches a known spyware or keylogger product. {why}", Severity.Critical,
-                    "Move it to quarantine (restorable) and run a Defender scan of the folder. If someone else may have installed it, change your passwords from another device.", FixKind.Quarantine, "quarantine|" + r.Item.Path, false, "Low: the file is moved, not deleted, and can be restored"));
-            else if (r.Level == SuspicionLevel.High)
-                list.Add(P("guard.program", $"Very suspicious program: {name}", $"{why} (score {r.Score}/100). Path: {r.Item.Path}", Severity.Critical,
-                    "Move it to quarantine (restorable). Then scan it with Microsoft Defender for a verdict.", FixKind.Quarantine, "quarantine|" + r.Item.Path, false, "Low: the file is moved, not deleted, and can be restored"));
-            else
-                list.Add(P("guard.program", $"Program worth checking: {name}", $"{why} (score {r.Score}/100). Path: {r.Item.Path}", Severity.AttentionRequired,
-                    "Scan this file with Microsoft Defender. Only quarantine it if Defender flags it or you do not recognise it.", FixKind.Defender, "defender:file|" + r.Item.Path, false, "Low: a scan changes nothing"));
-        }
+        list.AddRange(ProgramProposals(g.Programs));
 
         var bad = g.HostsLines.Where(IsSuspiciousHostsLine).ToList();
         if (bad.Count > 0)
@@ -131,6 +118,31 @@ public static class GuardEngine
         string summary = ordered.Count == 0 ? "No signs of malware or spyware were found in the places NILCE checks. This is not a guarantee: run a Defender scan for a file-level verdict."
             : $"{crit} critical, {att} need attention, {rest} to review. Each one has a proposed repair; nothing changes without your confirmation.";
         return new GuardReport(score, ordered, summary);
+    }
+
+
+    /// <summary>Turns suspicious programs (from the running-program check or the file scan) into repair proposals.</summary>
+    public static IReadOnlyList<Proposal> ProgramProposals(IEnumerable<SuspicionResult> programs)
+    {
+        var list = new List<Proposal>();
+        Proposal P(string id, string title, string detail, Severity sev, string fix, FixKind kind, string? action, bool admin, string risk) =>
+            new(id, title, detail, sev, ScanCategory.Security, fix, kind, action, admin, risk);
+        foreach (var r in programs.Where(x => x.Level >= SuspicionLevel.Medium && !string.IsNullOrEmpty(x.Item.Path)))
+        {
+            string name = r.Item.Name, why = string.Join(" ", r.Reasons);
+            bool stalker = Stalkerware.Any(s => name.Replace(" ", "").Replace("-", "").ToLowerInvariant().Contains(s.Replace(" ", "")));
+            if (stalker)
+                list.Add(P("guard.stalkerware", $"Known spyware name: {name}", $"{name} matches a known spyware or keylogger product. {why}", Severity.Critical,
+                    "Move it to quarantine (restorable) and run a Defender scan of the folder. If someone else may have installed it, change your passwords from another device.", FixKind.Quarantine, "quarantine|" + r.Item.Path, false, "Low: the file is moved, not deleted, and can be restored"));
+            else if (r.Level == SuspicionLevel.High)
+                list.Add(P("guard.program", $"Very suspicious program: {name}", $"{why} (score {r.Score}/100). Path: {r.Item.Path}", Severity.Critical,
+                    "Move it to quarantine (restorable). Then scan it with Microsoft Defender for a verdict.", FixKind.Quarantine, "quarantine|" + r.Item.Path, false, "Low: the file is moved, not deleted, and can be restored"));
+            else
+                list.Add(P("guard.program", $"Program worth checking: {name}", $"{why} (score {r.Score}/100). Path: {r.Item.Path}", Severity.AttentionRequired,
+                    "Scan this file with Microsoft Defender. Only quarantine it if Defender flags it or you do not recognise it.", FixKind.Defender, "defender:file|" + r.Item.Path, false, "Low: a scan changes nothing"));
+        }
+
+        return list;
     }
 
     private static string Trim(string s) => s.Length > 140 ? s[..140] + "..." : s;

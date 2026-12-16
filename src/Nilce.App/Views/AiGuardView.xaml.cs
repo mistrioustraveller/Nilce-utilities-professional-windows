@@ -12,6 +12,7 @@ namespace Nilce.App.Views;
 public partial class AiGuardView : UserControl
 {
     private bool _busy;
+    private List<ProposalRow> _rows = new();
 
     public AiGuardView()
     {
@@ -54,7 +55,8 @@ public partial class AiGuardView : UserControl
             if (App.ScreenshotMode) foreach (var f in report.Proposals) Console.WriteLine($"GUARD: {f.Severity} | {f.Problem} | {f.Detail}");
             Gauge.Value = report.Score;
             Summary.Text = report.Summary;
-            Cards.ItemsSource = report.Proposals.Select(p => new ProposalRow(Level(p.Severity), p.Problem, p.Detail, p.ProposedFix, p.Risk, p)).ToList();
+            _rows = report.Proposals.Select(p => new ProposalRow(Level(p.Severity), p.Problem, p.Detail, p.ProposedFix, p.Risk, p)).ToList();
+            Cards.ItemsSource = _rows;
             Status.Text = "Finished. Findings are warning signs with reasons, not proof of infection.";
         }
         catch (Exception ex) { Log.Error("AI Guard", ex); Summary.Text = "The scan failed: " + ex.Message; }
@@ -62,6 +64,58 @@ public partial class AiGuardView : UserControl
     }
 
     private async void OnScan(object s, RoutedEventArgs e) => await ScanAsync();
+
+    private static string[] RiskyFolders()
+    {
+        string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        return new[]
+        {
+            Path.Combine(home, "Downloads"), Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Path.GetTempPath(),
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"C:\Users\Public",
+        };
+    }
+
+    private async void OnFileScan(object s, RoutedEventArgs e) => await FileScanAsync(RiskyFolders(), null);
+
+    private async void OnFolderScan(object s, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.OpenFolderDialog { Title = "Choose a folder to scan for threats" };
+        if (dlg.ShowDialog() == true) await FileScanAsync(new[] { dlg.FolderName }, null);
+    }
+
+    /// <summary>Scans files with a live display of the current file, percent, and files and folders scanned. <paramref name="maxSeconds"/> is only used by the screenshot mode.</summary>
+    public async Task FileScanAsync(IEnumerable<string> roots, int? maxSeconds)
+    {
+        if (_busy) return;
+        _busy = true; ScanButton.IsEnabled = false; FileScanButton.IsEnabled = false; FolderScanButton.IsEnabled = false;
+        ScanPanel.Visibility = Visibility.Visible; ScanPanel.Reset();
+        Summary.Text = "Scanning files...";
+        var progress = new Progress<Nilce.Core.Files.FileScanProgress>(ScanPanel.Update);
+        try
+        {
+            Nilce.Core.Files.FileScanOutcome? outcome = null;
+            var job = await TaskCenter.Shared.RunAsync("AI Security Guard file scan", true, async (note, ct) =>
+            {
+                using var limit = maxSeconds is null ? new CancellationTokenSource() : new CancellationTokenSource(TimeSpan.FromSeconds(maxSeconds.Value));
+                using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, limit.Token);
+                var rootList = roots.ToList();
+                note.Report("Scanning " + string.Join("; ", rootList.Take(3)));
+                try { outcome = await Task.Run(() => Nilce.Core.Files.FileThreatScan.Run(rootList, SignatureVerifier.Check, progress, linked.Token), linked.Token); }
+                catch (OperationCanceledException) when (limit.IsCancellationRequested && !ct.IsCancellationRequested) { return "Stopped at the time limit"; }
+                return outcome is null ? "No result" : $"{outcome.FilesScanned:N0} files, {outcome.DirectoriesScanned:N0} folders, {outcome.Flagged.Count} flagged";
+            });
+            if (outcome is null) { Summary.Text = job.State == JobState.Cancelled ? "File scan cancelled." : "File scan stopped early. Partial counts are shown above."; return; }
+            var proposals = Nilce.Core.Security.GuardEngine.ProgramProposals(outcome.Flagged);
+            if (App.ScreenshotMode) foreach (var f in proposals) Console.WriteLine($"GUARD-FILE: {f.Severity} | {f.Problem}");
+            var extra = proposals.Select(p => new ProposalRow(Level(p.Severity), p.Problem, p.Detail, p.ProposedFix, p.Risk, p)).ToList();
+            _rows = extra.Concat(_rows.Where(r => !r.Proposal.CheckId.StartsWith("guard.program") && !r.Proposal.CheckId.StartsWith("guard.stalkerware"))).ToList();
+            Cards.ItemsSource = _rows;
+            Summary.Text = $"Scanned {outcome.FilesScanned:N0} files in {outcome.DirectoriesScanned:N0} folders. {outcome.Analysed:N0} programs and scripts were checked in depth; {proposals.Count} worth a look. Flags are warning signs, not proof; Defender gives the verdict.";
+            Status.Text = "File scan finished.";
+        }
+        catch (Exception ex) { Log.Error("Guard file scan", ex); Summary.Text = "The file scan failed: " + ex.Message; }
+        finally { _busy = false; ScanButton.IsEnabled = true; FileScanButton.IsEnabled = true; FolderScanButton.IsEnabled = true; }
+    }
 
     private async void OnFull(object s, RoutedEventArgs e)
     {

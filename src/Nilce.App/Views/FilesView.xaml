@@ -1,6 +1,6 @@
 <UserControl x:Class="Nilce.App.Views.FilesView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ctl="clr-namespace:Nilce.App.Controls">
     <Grid Margin="26,22,26,16">
-        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
         <TextBlock Text="LARGE AND DUPLICATE FILES" Style="{StaticResource PageTitle}"/>
         <DockPanel Grid.Row="1" Margin="0,12,0,6">
             <Button x:Name="FolderButton" DockPanel.Dock="Right" Content="Choose folder..." Style="{StaticResource SecondaryButton}" Click="OnChoose" Margin="10,0,0,0"/>
@@ -14,7 +14,8 @@
             <Button x:Name="ScanButton" DockPanel.Dock="Right" Content="Search" Style="{StaticResource PrimaryButton}" Click="OnSearch"/>
             <TextBlock x:Name="Summary" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" TextWrapping="Wrap"/>
         </DockPanel>
-        <DataGrid x:Name="Grid" Grid.Row="3" IsReadOnly="False">
+        <ctl:ScanProgressPanel x:Name="ScanPanel" Grid.Row="3" Visibility="Collapsed" AnalysedCaption="matches found"/>
+        <DataGrid x:Name="Grid" Grid.Row="4" IsReadOnly="False">
             <DataGrid.Columns>
                 <DataGridCheckBoxColumn Header="Select" Binding="{Binding Selected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="70"/>
                 <DataGridTextColumn Header="Group" Binding="{Binding Group}" Width="60" IsReadOnly="True"/>

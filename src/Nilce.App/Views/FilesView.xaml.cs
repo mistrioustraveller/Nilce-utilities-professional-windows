@@ -54,18 +54,19 @@ public partial class FilesView : UserControl
         _busy = true; ScanButton.IsEnabled = false; TrashButton.IsEnabled = false;
         bool dup = ModeDup.IsChecked == true;
         Summary.Text = "Searching... this can take a while for large folders.";
-        var progress = new Progress<string>(t => Summary.Text = "Searching: " + t);
+        ScanPanel.Visibility = Visibility.Visible; ScanPanel.Reset();
+        var progress = new Progress<Nilce.Core.Files.FileScanProgress>(ScanPanel.Update);
         try
         {
             if (!dup)
             {
-                var found = await Task.Run(() => FileFinder.FindLarge(new[] { _root }, 100L * 1024 * 1024, 200, progress, CancellationToken.None));
+                var found = await Task.Run(() => FileFinder.FindLargeWithProgress(new[] { _root }, 100L * 1024 * 1024, 200, progress, CancellationToken.None));
                 _rows = found.Select(f => new FileRow("", f, false)).ToList();
                 Summary.Text = found.Count == 0 ? "No files of 100 MB or more found here." : $"{found.Count} files of 100 MB or more, {Ui.Size(found.Sum(f => f.Bytes))} in total. Tick files to move to the Recycle Bin.";
             }
             else
             {
-                var groups = await Task.Run(() => FileFinder.FindDuplicates(new[] { _root }, 1024 * 1024, progress, CancellationToken.None));
+                var groups = await Task.Run(() => FileFinder.FindDuplicatesWithProgress(new[] { _root }, 1024 * 1024, progress, CancellationToken.None));
                 _rows = new();
                 int n = 1;
                 foreach (var g in groups)

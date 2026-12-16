@@ -1,7 +1,7 @@
 <UserControl x:Class="Nilce.App.Views.AiGuardView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:Nilce.App.Controls" xmlns:ctl="clr-namespace:Nilce.App.Controls">
     <Grid Margin="26,22,26,16">
-        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <TextBlock Text="AI SECURITY GUARD" Style="{StaticResource PageTitle}"/>
         <TextBlock Grid.Row="1" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,6,0,12"
                    Text="Hunts for malware and spyware where they hide: unsigned programs in odd folders, known spyware names, a tampered hosts file, a hijacked browser proxy, scheduled tasks and services that start from user folders, and Defender's own detections. Each finding gets a proposed repair. Quarantine moves a file and can be undone. This is not an antivirus: file verdicts come from Microsoft Defender."/>
@@ -12,13 +12,16 @@
                     <TextBlock x:Name="Summary" FontSize="16" TextWrapping="Wrap" Text="Press Scan to look for malware and spyware."/>
                     <WrapPanel Margin="0,12,0,0">
                         <Button x:Name="ScanButton" ctl:Icon.Glyph="&#xE721;" Content="Scan for malware and spyware" Style="{StaticResource PrimaryButton}" Click="OnScan" Margin="0,0,10,8"/>
+                        <Button x:Name="FileScanButton" ctl:Icon.Glyph="&#xE8B7;" Content="Scan files in risky folders" Style="{StaticResource SecondaryButton}" Click="OnFileScan" Margin="0,0,10,8"/>
+                        <Button x:Name="FolderScanButton" ctl:Icon.Glyph="&#xE838;" Content="Scan a folder..." Style="{StaticResource SecondaryButton}" Click="OnFolderScan" Margin="0,0,10,8"/>
                         <Button x:Name="FullButton" ctl:Icon.Glyph="&#xEA18;" Content="Full Defender scan" Style="{StaticResource SecondaryButton}" Click="OnFull" Margin="0,0,10,8"/>
                     </WrapPanel>
                     <TextBlock x:Name="Status" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
                 </StackPanel>
             </DockPanel>
         </Border>
-        <Grid Grid.Row="3">
+        <ctl:ScanProgressPanel x:Name="ScanPanel" Grid.Row="3" Visibility="Collapsed" AnalysedCaption="programs and scripts analysed"/>
+        <Grid Grid.Row="4">
             <ListBox x:Name="Cards" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <ListBox.ItemContainerStyle>
                 <Style TargetType="ListBoxItem">
@@ -67,7 +70,7 @@
             </ListBox.ItemTemplate>
         </ListBox>
         </Grid>
-        <StackPanel Grid.Row="4" Margin="0,8,0,0">
+        <StackPanel Grid.Row="5" Margin="0,8,0,0">
             <TextBlock x:Name="FixResult" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
             <DockPanel>
                 <Button DockPanel.Dock="Right" ctl:Icon.Glyph="&#xE7A7;" Content="Restore selected" Style="{StaticResource SecondaryButton}" Click="OnRestore" Margin="10,0,0,0" Padding="12,6"/>

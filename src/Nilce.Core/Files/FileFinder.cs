@@ -89,6 +89,91 @@ public static class FileFinder
         return groups.OrderByDescending(g => g.Wasted).ToList();
     }
 
+
+    /// <summary>Large-file search with a real percentage, the file being looked at, and file and folder counts.</summary>
+    public static IReadOnlyList<FoundFile> FindLargeWithProgress(IEnumerable<string> roots, long minBytes, int top, IProgress<FileScanProgress>? progress, CancellationToken ct)
+    {
+        var rootList = roots.Where(Directory.Exists).ToList();
+        var meter = new ScanMeter(progress) { Phase = "Counting files" };
+        long total = FileWalker.Count(rootList, meter, ct);
+        meter.Restart("Searching for large files", total);
+        var found = new List<FoundFile>();
+        foreach (var path in FileWalker.Files(rootList, _ => meter.Directories++, ct))
+        {
+            meter.Current = path;
+            try { var fi = new FileInfo(path); if (fi.Length >= minBytes) { found.Add(new FoundFile(fi.FullName, fi.Length, fi.LastWriteTimeUtc)); meter.Analysed++; } }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            meter.FileDone(); meter.Report();
+        }
+        meter.Percent = 100; meter.Phase = "Finished"; meter.Report(true);
+        return found.OrderByDescending(f => f.Bytes).Take(top).ToList();
+    }
+
+    /// <summary>Duplicate search with progress: listing is 0-60%, comparing (partial then full hashes) is 60-100%.</summary>
+    public static IReadOnlyList<DuplicateGroup> FindDuplicatesWithProgress(IEnumerable<string> roots, long minBytes, IProgress<FileScanProgress>? progress, CancellationToken ct)
+    {
+        var rootList = roots.Where(Directory.Exists).ToList();
+        var meter = new ScanMeter(progress) { Phase = "Counting files" };
+        long total = FileWalker.Count(rootList, meter, ct);
+        meter.Restart("Listing files", total);
+        var bySize = new Dictionary<long, List<FoundFile>>();
+        foreach (var path in FileWalker.Files(rootList, _ => meter.Directories++, ct))
+        {
+            meter.Current = path;
+            try
+            {
+                var fi = new FileInfo(path);
+                if (fi.Length >= minBytes)
+                {
+                    if (!bySize.TryGetValue(fi.Length, out var list)) bySize[fi.Length] = list = new();
+                    list.Add(new FoundFile(fi.FullName, fi.Length, fi.LastWriteTimeUtc));
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            meter.FileDone();
+            meter.Percent = meter.Total > 0 ? meter.Files * 60.0 / meter.Total : 0;
+            meter.Report();
+        }
+
+        var candidates = bySize.Values.Where(l => l.Count > 1).ToList();
+        long toHash = candidates.Sum(l => (long)l.Count), hashed = 0;
+        meter.Phase = "Comparing possible duplicates";
+        var groups = new List<DuplicateGroup>();
+        foreach (var sameSize in candidates)
+        {
+            var byPartial = new Dictionary<string, List<FoundFile>>();
+            foreach (var f in sameSize)
+            {
+                ct.ThrowIfCancellationRequested();
+                meter.Current = f.Path;
+                string? h = TryHash(f.Path, 64 * 1024);
+                hashed++;
+                meter.Analysed = hashed;
+                meter.Percent = 60 + (toHash > 0 ? hashed * 40.0 / (toHash * 2) : 0);
+                meter.Report();
+                if (h is null) continue;
+                if (!byPartial.TryGetValue(h, out var l)) byPartial[h] = l = new();
+                l.Add(f);
+            }
+            foreach (var cand in byPartial.Values.Where(l => l.Count > 1))
+            {
+                var byFull = new Dictionary<string, List<FoundFile>>();
+                foreach (var f in cand)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    meter.Current = f.Path; meter.Report();
+                    string? h = TryHash(f.Path, long.MaxValue);
+                    if (h is null) continue;
+                    if (!byFull.TryGetValue(h, out var l)) byFull[h] = l = new();
+                    l.Add(f);
+                }
+                groups.AddRange(byFull.Where(kv => kv.Value.Count > 1).Select(kv => new DuplicateGroup(kv.Key, kv.Value[0].Bytes, kv.Value.OrderBy(x => x.LastWriteUtc).ToList())));
+            }
+        }
+        meter.Percent = 100; meter.Phase = "Finished"; meter.Report(true);
+        return groups.OrderByDescending(g => g.Wasted).ToList();
+    }
+
     private static string? TryHash(string path, long maxBytes)
     {
         try

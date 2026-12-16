@@ -220,7 +220,7 @@ public partial class MainWindow : Window
             if (rb == NavOptimize) await Optimize.RunAllNoPromptAsync();
             if (rb == NavAiLab) await AiLab.AnalyzeAsync();
             if (rb == NavUpdates) await Updates.CheckAsync();
-            if (rb == NavGuard) await AiGuard.ScanAsync();
+            if (rb == NavGuard) { await AiGuard.ScanAsync(); await AiGuard.FileScanAsync(new[] { Path.GetTempPath() }, 25); }
             if (rb == NavDoctor) await AiDoctor.DiagnoseAsync("my computer is slow and I get pop-up ads");
             await Task.Delay(rb == NavScan ? 30000 : 3500);
             string name = new string(rb.Content?.ToString()?.Where(char.IsLetterOrDigit).ToArray() ?? Array.Empty<char>());
