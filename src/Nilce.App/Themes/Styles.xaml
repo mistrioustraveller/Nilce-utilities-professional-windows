@@ -12,22 +12,23 @@
         <Setter Property="Background" Value="{DynamicResource CardBg}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="CornerRadius" Value="2"/>
         <Setter Property="Padding" Value="18"/>
         <Setter Property="Margin" Value="0,0,14,14"/>
     </Style>
 
     <Style x:Key="PrimaryButton" TargetType="Button">
-        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
         <Setter Property="Background" Value="{DynamicResource Cobalt}"/>
+        <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="FontSize" Value="14"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Padding" Value="22,10"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="2" Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -43,6 +44,8 @@
     <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
         <Setter Property="Background" Value="{DynamicResource BtnSecondary}"/>
         <Setter Property="Foreground" Value="{DynamicResource BtnSecondaryText}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BtnBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
     </Style>
 
     <Style x:Key="NavButton" TargetType="RadioButton">
@@ -52,7 +55,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="bd" CornerRadius="8" Padding="10,3" Margin="0,1" Background="Transparent">
+                    <Border x:Name="bd" CornerRadius="0" Padding="10,3" Margin="0,1" Background="Transparent" BorderThickness="3,0,0,0" BorderBrush="Transparent">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock x:Name="ic" Text="{TemplateBinding Tag}" FontFamily="Segoe MDL2 Assets" FontSize="15" Width="28" VerticalAlignment="Center" Foreground="{DynamicResource NavIcon}"/>
                             <TextBlock x:Name="lb" Text="{TemplateBinding Content}" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}"/>
@@ -61,11 +64,13 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="{DynamicResource HoverBg}"/></Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource Cobalt}"/>
-                            <Setter TargetName="ic" Property="Foreground" Value="White"/>
-                            <Setter TargetName="lb" Property="Foreground" Value="White"/>
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource SelectedBg}"/>
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Cobalt}"/>
+                            <Setter TargetName="ic" Property="Foreground" Value="{DynamicResource Cobalt}"/>
+                            <Setter TargetName="lb" Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                            <Setter TargetName="lb" Property="FontWeight" Value="Bold"/>
                         </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Lotus}"/><Setter TargetName="bd" Property="BorderThickness" Value="1"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Lotus}"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -78,8 +83,8 @@
         <Setter Property="Margin" Value="12,7,0,2"/>
     </Style>
     <Style x:Key="PageTitle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="28"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="26"/>
+        <Setter Property="FontWeight" Value="Black"/>
     </Style>
     <Style x:Key="PageSubtitle" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource Muted}"/>

@@ -1,7 +1,7 @@
 <UserControl x:Class="Nilce.App.Views.CleanupView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid Margin="26,22,26,16">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-        <TextBlock Text="Junk Cleanup" FontSize="28" FontWeight="SemiBold"/>
+        <TextBlock Text="JUNK CLEANUP" Style="{StaticResource PageTitle}"/>
         <DockPanel Grid.Row="1" Margin="0,12,0,12">
             <Button x:Name="CleanButton" DockPanel.Dock="Right" Content="Clean selected" Style="{StaticResource PrimaryButton}" Click="OnClean" Margin="10,0,0,0" IsEnabled="False"/>
             <Button x:Name="ScanButton" DockPanel.Dock="Right" Content="Scan" Style="{StaticResource SecondaryButton}" Click="OnScan"/>
