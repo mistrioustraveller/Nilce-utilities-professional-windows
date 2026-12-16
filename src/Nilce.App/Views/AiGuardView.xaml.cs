@@ -51,6 +51,7 @@ public partial class AiGuardView : UserControl
                 return report.Summary;
             });
             if (report is null) { Summary.Text = job.State == JobState.Cancelled ? "Scan cancelled." : "The scan failed: " + job.Message; return; }
+            if (App.ScreenshotMode) foreach (var f in report.Proposals) Console.WriteLine($"GUARD: {f.Severity} | {f.Problem} | {f.Detail}");
             Gauge.Value = report.Score;
             Summary.Text = report.Summary;
             Cards.ItemsSource = report.Proposals.Select(p => new ProposalRow(Level(p.Severity), p.Problem, p.Detail, p.ProposedFix, p.Risk, p)).ToList();

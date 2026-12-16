@@ -137,6 +137,10 @@ public static class GuardCollector
             if (!File.Exists(path)) return "The file no longer exists.";
             string win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
             if (path.StartsWith(win, StringComparison.OrdinalIgnoreCase)) return "Files inside the Windows folder are never quarantined by NILCE.";
+            string pd = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+            string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+            if (path.StartsWith(Path.Combine(pd, "Microsoft"), StringComparison.OrdinalIgnoreCase) || path.StartsWith(pf, StringComparison.OrdinalIgnoreCase) || path.StartsWith(pf86, StringComparison.OrdinalIgnoreCase))
+                return "NILCE does not quarantine files in Program Files or Microsoft's ProgramData folders, because they belong to installed software and Windows security. Use Defender or uninstall the program from Installed Apps.";
             if (Nilce.Core.Processes.ProcessRules.IsProtected(Path.GetFileNameWithoutExtension(path), 0)) return "This is a protected Windows program and will not be moved.";
             foreach (var p in System.Diagnostics.Process.GetProcesses())
                 using (p)

@@ -3,7 +3,10 @@ namespace Nilce.Core.Tasks;
 public enum JobState { Queued, Running, Done, Failed, Cancelled }
 
 /// <summary>A read-only snapshot of one job for display.</summary>
-public sealed record JobRow(int Id, string Name, bool Heavy, JobState State, string Message, TimeSpan Elapsed);
+public sealed record JobRow(int Id, string Name, bool Heavy, JobState State, string Message, TimeSpan Elapsed)
+{
+    public bool Active => State is JobState.Queued or JobState.Running;
+}
 
 public sealed class Job
 {

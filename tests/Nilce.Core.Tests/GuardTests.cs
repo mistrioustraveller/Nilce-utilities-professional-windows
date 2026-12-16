@@ -66,3 +66,22 @@ public class GuardTests
         Assert.True(r.Score <= 40);
     }
 }
+
+public class GuardFalsePositiveTests
+{
+    [Fact]
+    public void ProgramDataServicesLikeDefenderAreNotFlagged()
+    {
+        var input = new GuardInput(Array.Empty<SuspicionResult>(), Array.Empty<string>(), false, null, null, Array.Empty<TaskEntry>(),
+            new[] { new ServiceEntry("MDCoreSvc", @"C:\ProgramData\Microsoft\Windows Defender\Platform\4.18\MpDefenderCoreService.exe"), new ServiceEntry("nginx", @"C:\ProgramData\Chocolatey\lib\NSSM\tools\nssm.exe") }, true, 0);
+        Assert.Empty(GuardEngine.Analyze(input).Proposals);
+    }
+
+    [Fact]
+    public void AppDataServiceIsStillFlagged()
+    {
+        var input = new GuardInput(Array.Empty<SuspicionResult>(), Array.Empty<string>(), false, null, null, Array.Empty<TaskEntry>(),
+            new[] { new ServiceEntry("evil", @"C:\Users\a\AppData\Roaming\x\svc.exe") }, true, 0);
+        Assert.Single(GuardEngine.Analyze(input).Proposals);
+    }
+}

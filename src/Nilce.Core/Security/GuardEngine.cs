@@ -26,7 +26,8 @@ public static class GuardEngine
 {
     private static readonly string[] Stalkerware = { "mspy", "flexispy", "spyera", "cocospy", "hoverwatch", "ikeymonitor", "spyrix", "refog", "kidlogger", "actualkeylogger", "revealer keylogger", "realtime-spy", "webwatcher", "spytech", "ardamax", "perfect keylogger" };
     private static readonly string[] SecurityVendors = { "microsoft.com", "windowsupdate", "defender", "kaspersky", "malwarebytes", "avast", "avg.com", "norton", "symantec", "mcafee", "bitdefender", "eset", "sophos", "virustotal", "trendmicro", "f-secure" };
-    private static readonly string[] UserWritable = { @"\appdata\", @"\temp\", @"\users\public\", @"\programdata\", @"\downloads\", @"\$recycle.bin\" };
+    // ProgramData is deliberately not listed: Microsoft Defender, Chocolatey and many installers legitimately keep programs there.
+    private static readonly string[] UserWritable = { @"\appdata\", @"\temp\", @"\users\public\", @"\downloads\", @"\$recycle.bin\" };
     private static readonly string[] KnownGoodTaskNames = { "googleupdate", "microsoftedgeupdate", "onedrive", "adobe", "zoom", "dropbox", "teams", "nvidia", "mozilla", "brave", "opera", "discord", "slack", "steam", "spotify" };
 
     public static bool IsUserWritablePath(string? p)

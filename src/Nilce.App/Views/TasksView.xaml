@@ -31,7 +31,11 @@
                                     <TextBlock Text="{Binding State}" FontFamily="{StaticResource HeadFont}" FontSize="14" HorizontalAlignment="Right"/>
                                     <TextBlock Text="{Binding Elapsed, StringFormat={}{0:mm\:ss}}" Foreground="{DynamicResource Muted}" HorizontalAlignment="Right"/>
                                 </StackPanel>
-                                <Button Grid.Column="2" ctl:Icon.Glyph="&#xE711;" Content="Cancel" Tag="{Binding Id}" Click="OnCancel" Style="{StaticResource SecondaryButton}" Padding="12,6" VerticalAlignment="Center"/>
+                                <Button Grid.Column="2" ctl:Icon.Glyph="&#xE711;" Content="Cancel" Tag="{Binding Id}" Click="OnCancel" Padding="12,6" VerticalAlignment="Center">
+                                    <Button.Style><Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+                                        <Style.Triggers><DataTrigger Binding="{Binding Active}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                                    </Style></Button.Style>
+                                </Button>
                             </Grid>
                         </Border>
                     </DataTemplate>
