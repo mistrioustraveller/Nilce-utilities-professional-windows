@@ -98,8 +98,8 @@
                   <StackPanel>
                     <TextBlock Text="{Binding NextStepText}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Margin="2,0,0,12"/>
                     <UniformGrid Columns="2">
-                        <Button ctl:Icon.Glyph="&#xE721;" Content="DEEP SCAN: find and fix every problem" Style="{StaticResource PrimaryButton}" Click="OnDeepScanFromOverview" Height="64" FontSize="16" Margin="0,0,8,0"/>
-                        <Button ctl:Icon.Glyph="&#xEDA2;" Content="OPTIMIZE PC: CPU, RAM, disks, system" Style="{StaticResource PrimaryButton}" Click="OnOptimizeFromOverview" Height="64" FontSize="16" Margin="8,0,0,0"/>
+                        <Button ctl:Icon.Glyph="&#xE721;" Content="DEEP SCAN: find and fix every problem" Style="{StaticResource PrimaryButton}" Click="OnDeepScanFromOverview" Height="64" FontSize="14.5" Margin="0,0,8,0"/>
+                        <Button ctl:Icon.Glyph="&#xEDA2;" Content="OPTIMIZE PC: CPU, RAM, disks, system" Style="{StaticResource PrimaryButton}" Click="OnOptimizeFromOverview" Height="64" FontSize="14.5" Margin="8,0,0,0"/>
                     </UniformGrid>
                   </StackPanel>
                 </Border>
