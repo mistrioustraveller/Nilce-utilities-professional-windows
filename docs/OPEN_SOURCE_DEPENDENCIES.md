@@ -9,7 +9,7 @@ NILCE Professional is released under the **MIT License** (see `LICENSE`): free t
 | .NET 8 runtime (self-contained, Microsoft) | MIT | Included so users install nothing else |
 | WPF (part of .NET) | MIT | |
 | System.Management, System.Diagnostics.PerformanceCounter, System.Diagnostics.EventLog, System.ServiceProcess.ServiceController, System.Drawing.Common | MIT | Microsoft NuGet packages |
-| NILCE source code and artwork (lotus logo, installer art) | MIT | Original work; no Norton code or assets |
+| NILCE source code and artwork (circuit-N logo, installer art) | MIT | Original work; no Norton code or assets |
 
 ## Used only to build and test (not shipped)
 
