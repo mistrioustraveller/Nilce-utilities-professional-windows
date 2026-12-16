@@ -75,7 +75,7 @@ public sealed class CircularGauge : Control
         string main = Value is null ? "N/A" : $"{Shown:0}{Unit}";
         var fg = FindBrush("TextPrimary", Brushes.White);
         var mainText = new FormattedText(main, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-            new Typeface(new FontFamily("Segoe UI Variable Display, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal),
+            new Typeface(new FontFamily("Bahnschrift SemiBold, Bahnschrift, Segoe UI Variable Display, Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal),
             size * 0.24, fg, VisualTreeHelper.GetDpi(this).PixelsPerDip);
         var cap = new FormattedText(Caption, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
             new Typeface("Segoe UI"), size * 0.095, FindBrush("Muted", Brushes.Gray), VisualTreeHelper.GetDpi(this).PixelsPerDip);
@@ -84,6 +84,7 @@ public sealed class CircularGauge : Control
     }
 
     private void Redraw() => InvalidateVisual();
+    public void Refresh() => InvalidateVisual();
 
     private Brush FindBrush(string key, Brush fallback) => TryFindResource(key) as Brush ?? fallback;
 }

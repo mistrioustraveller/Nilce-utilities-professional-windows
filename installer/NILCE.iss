@@ -29,6 +29,7 @@ UninstallDisplayName={#AppName}
 UninstallDisplayIcon={app}\{#AppExe}
 SetupIconFile=nilce.ico
 WizardStyle=modern
+DisableWelcomePage=no
 WizardImageFile=art\wizard-large.bmp
 WizardSmallImageFile=art\wizard-small.bmp
 OutputDir={#OutputDir}
@@ -54,6 +55,7 @@ VersionInfoDescription={#AppName} Setup
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Shortcuts:"
@@ -62,8 +64,14 @@ Name: "startup"; Description: "Start NILCE when &Windows starts"; GroupDescripti
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
+Source: "..\docs\manual\*.html"; DestDir: "{app}\manual"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
+Source: "..\docs\OPEN_SOURCE_DEPENDENCIES.md"; DestDir: "{app}"; Flags: ignoreversion
+
 [Icons]
 Name: "{autoprograms}\NILCE\NILCE Professional"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\{#AppExe}"
+Name: "{autoprograms}\NILCE\Manual de instalacion (Espanol)"; Filename: "{app}\manual\Manual_Instalacion_ES.html"
+Name: "{autoprograms}\NILCE\Installation manual (English)"; Filename: "{app}\manual\Installation_Manual_EN.html"
 Name: "{autoprograms}\NILCE\Uninstall NILCE Professional"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\NILCE Professional"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\{#AppExe}"; Tasks: desktopicon
 

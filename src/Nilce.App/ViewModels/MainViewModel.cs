@@ -52,6 +52,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     }
 
     public MachineInfo Machine { get; }
+    public NilceSettings Settings => _settings;
     public bool AnimationsEnabled => _settings.AnimationsEnabled;
     public ObservableCollection<Finding> Findings { get; } = new();
 
@@ -72,6 +73,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public double? Gpu { get => _gpu; private set => Set(ref _gpu, value); }
     public double? Ram { get => _ram; private set => Set(ref _ram, value); }
     public double? DiskUsed { get => _diskUsed; private set => Set(ref _diskUsed, value); }
+    private string _nextStep = "Run a Deep Scan to find and fix problems.";
+    public string NextStepText { get => _nextStep; private set => Set(ref _nextStep, value); }
     public string HealthNote { get => _healthNote; private set => Set(ref _healthNote, value); }
     public string PerfNote { get => _perfNote; private set => Set(ref _perfNote, value); }
     public string CpuText { get => _cpuText; private set => Set(ref _cpuText, value); }
@@ -168,6 +171,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         Health = h.Score;
         Performance = p.Score;
         HealthNote = h.Score is null ? "Not enough readings available" : h.LimitedData ? "Limited data: some checks unavailable" : Describe(h.Score.Value);
+        NextStepText = h.Score is null ? "Run a Deep Scan to check this computer."
+            : h.Score >= 85 ? "Everything looks good. Run a Deep Scan once a month to stay that way."
+            : h.Score >= 60 ? "Next best step: run a Deep Scan to see what needs attention and how to fix it."
+            : "Your PC needs attention. Run a Deep Scan now; every problem comes with a proposed repair.";
         PerfNote = p.Score is null ? "Not enough readings available" : p.LimitedData ? "Limited data" : "Based on CPU, memory, storage and startup load";
     }
 
@@ -196,6 +203,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             var checks = WindowsChecks.QuickScan(_probe);
             var result = await Task.Run(() => _engine.RunAsync(ScanMode.Quick, checks, progress, _scanCts.Token));
             _lastScan = result;
+            Infrastructure.AppState.LastScan = result;
             foreach (var f in result.Prioritized) Findings.Add(f);
 
             await RefreshStatusAsync();
@@ -203,6 +211,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             var perf = _live is null ? null : HealthScoreCalculator.CalculatePerformance(_live, _status, _cpuHistory.Count > 0 ? _cpuHistory.Average() : null);
             var report = new DiagnosticReport("NILCE Professional", typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.1.0",
                 DateTime.Now, Machine, result, health, perf);
+            Infrastructure.AppState.Health = health?.Score;
+            Infrastructure.AppState.Performance = perf?.Score;
             LastReportPath = ReportWriter.Save(report, AppPaths.Reports);
             _settings.LastScanAt = DateTime.Now;
             _settings.LastScanReportPath = LastReportPath;

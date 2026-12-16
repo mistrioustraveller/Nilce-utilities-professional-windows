@@ -1,0 +1,40 @@
+<UserControl x:Class="Nilce.App.Views.OptimizeView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ctl="clr-namespace:Nilce.App.Controls">
+    <Grid Margin="26,22,26,16">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <TextBlock Text="OPTIMIZE PC" Style="{StaticResource PageTitle}"/>
+        <TextBlock Grid.Row="1" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,6,0,12"
+                   Text="Optimise the processor, memory, disks and Windows itself. Every action measures before and after and tells you what really changed, including when nothing improved. Disk optimisation and the restore point need administrator rights."/>
+        <WrapPanel Grid.Row="2" Margin="0,0,0,10">
+            <Button ctl:Icon.Glyph="&#xE945;" x:Name="AllButton" Content="Optimize everything" Style="{StaticResource PrimaryButton}" Click="OnAll" Margin="0,0,10,8"/>
+            <Button ctl:Icon.Glyph="&#xE9D2;" x:Name="CpuButton" Content="Processor" Style="{StaticResource SecondaryButton}" Click="OnCpu" Margin="0,0,10,8"/>
+            <Button ctl:Icon.Glyph="&#xE770;" x:Name="RamButton" Content="Memory (RAM)" Style="{StaticResource SecondaryButton}" Click="OnRam" Margin="0,0,10,8"/>
+            <Button ctl:Icon.Glyph="&#xEDA2;" x:Name="DiskButton" Content="Disks" Style="{StaticResource SecondaryButton}" Click="OnDisk" Margin="0,0,10,8"/>
+            <Button ctl:Icon.Glyph="&#xE74D;" x:Name="SysButton" Content="System and junk" Style="{StaticResource SecondaryButton}" Click="OnSys" Margin="0,0,10,8"/>
+            <Button ctl:Icon.Glyph="&#xE9D2;" x:Name="UndoButton" Content="Undo processor change" Style="{StaticResource SecondaryButton}" Click="OnUndo" IsEnabled="False" Margin="0,0,10,8"/>
+            <Button ctl:Icon.Glyph="&#xEA18;" x:Name="AdminButton" Content="Restart as administrator" Style="{StaticResource SecondaryButton}" Click="OnAdmin" Margin="0,0,10,8"/>
+        </WrapPanel>
+        <Grid Grid.Row="3">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <TextBlock x:Name="Status" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8" Text="Choose what to optimise."/>
+            <DataGrid Grid.Row="1" x:Name="Grid">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="Area" Width="110">
+                    <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Area}" TextWrapping="Wrap" Margin="0,3"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="Action" Width="2*">
+                    <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Action}" TextWrapping="Wrap" Margin="0,3"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="Before" Width="*">
+                    <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Before}" TextWrapping="Wrap" Margin="0,3"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="After" Width="*">
+                    <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding After}" TextWrapping="Wrap" Margin="0,3"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="What happened" Width="3*">
+                    <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Result}" TextWrapping="Wrap" Margin="0,3"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+    </Grid>
+</UserControl>

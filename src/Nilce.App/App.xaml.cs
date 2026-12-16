@@ -7,6 +7,7 @@ namespace Nilce.App;
 public partial class App : Application
 {
     private Mutex? _singleInstance;
+    public static bool ScreenshotMode { get; private set; }
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -30,6 +31,22 @@ public partial class App : Application
             try { code = Task.Run(() => Infrastructure.SelfTest.RunAsync(args[selftest + 1])).GetAwaiter().GetResult(); }
             catch (Exception ex) { Log.Error("Module self-test failed", ex); code = 1; }
             Shutdown(code);
+            return;
+        }
+
+        int shots = Array.FindIndex(args, a => a.Equals("--screenshots", StringComparison.OrdinalIgnoreCase));
+        if (shots >= 0 && shots + 1 < args.Length)
+        {
+            ScreenshotMode = true;
+            base.OnStartup(e);
+            var win = new MainWindow { Width = 1280, Height = 800, WindowStartupLocation = WindowStartupLocation.Manual, Left = 0, Top = 0 };
+            win.Show();
+            string outDir = args[shots + 1];
+            _ = win.CaptureScreensAsync(outDir).ContinueWith(t =>
+            {
+                if (t.IsFaulted) Log.Error("Screenshot capture failed", t.Exception);
+                Dispatcher.Invoke(() => Shutdown(t.IsFaulted ? 1 : 0));
+            });
             return;
         }
 

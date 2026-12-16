@@ -1,18 +1,18 @@
 <Window x:Class="Nilce.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ctl="clr-namespace:Nilce.App.Controls"
         xmlns:c="clr-namespace:Nilce.App.Controls"
         xmlns:vm="clr-namespace:Nilce.App.ViewModels"
         xmlns:views="clr-namespace:Nilce.App.Views"
         Title="NILCE Professional" Width="1180" Height="760" MinWidth="900" MinHeight="620"
-        Background="{StaticResource WindowBg}" WindowStartupLocation="CenterScreen"
-        Icon="Assets/nilce.ico" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+        Foreground="{DynamicResource TextPrimary}" Background="{DynamicResource WindowBg}" WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI Variable Text, Segoe UI" Icon="Assets/nilce.ico" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <Window.Resources>
         <vm:SeverityBrushConverter x:Key="SevBrush"/>
         <vm:SeverityTextConverter x:Key="SevText"/>
         <BooleanToVisibilityConverter x:Key="BoolVis"/>
         <Style x:Key="TileTitle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
@@ -29,29 +29,55 @@
         </Grid.ColumnDefinitions>
 
         <!-- Sidebar -->
-        <Border Background="{StaticResource SidebarBg}" Padding="16">
+        <Border Background="{DynamicResource SidebarBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,1,0" Padding="12,14,12,12">
             <DockPanel>
-                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,22">
-                    <Image Source="Assets/nilce-logo.png" Width="64" Height="64" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality"/>
-                    <TextBlock Text="NILCE" FontSize="26" FontWeight="Bold" Margin="0,8,0,0"/>
-                    <TextBlock Text="Professional" Foreground="{StaticResource Lotus}" FontSize="13"/>
-                    <TextBlock Text="Renew. Protect. Perform." Foreground="{StaticResource Muted}" FontSize="11" Margin="0,4,0,0"/>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4,0,0,8">
+                    <Image Source="Assets/nilce-logo.png" Width="44" Height="44" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="NILCE" FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="Normal"/>
+                        <TextBlock Text="Professional" Foreground="{DynamicResource Lotus}" FontSize="11.5"/>
+                    </StackPanel>
                 </StackPanel>
-                <StackPanel DockPanel.Dock="Bottom">
-                    <TextBlock Text="{Binding Machine.ComputerName}" Foreground="{StaticResource Muted}" FontSize="11" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Text="{Binding Machine.OsDescription}" Foreground="{StaticResource Muted}" FontSize="11" TextTrimming="CharacterEllipsis"/>
-                    <Button Content="Open log folder" Style="{StaticResource SecondaryButton}" Margin="0,10,0,0" Padding="10,6" FontSize="12" Command="{Binding OpenLogsCommand}"/>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                    <TextBlock Text="Renew. Protect. Perform." Foreground="{DynamicResource Muted}" FontSize="10.5" Margin="4,0,0,6"/>
+                    <UniformGrid Columns="2">
+                        <Button x:Name="ThemeButton" Content="Light / Dark" Style="{StaticResource SecondaryButton}" Margin="0,0,3,0" Padding="6,5" FontSize="11.5" Click="OnToggleTheme" ToolTip="Switch between light and dark mode"/>
+                        <Button Content="Logs" Style="{StaticResource SecondaryButton}" Margin="3,0,0,0" Padding="6,5" FontSize="11.5" Command="{Binding OpenLogsCommand}" ToolTip="Open the log folder"/>
+                    </UniformGrid>
                 </StackPanel>
-                <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
-                    <RadioButton x:Name="NavOverview" Style="{StaticResource NavButton}" IsChecked="True" GroupName="nav" Content="Overview"/>
-                    <RadioButton x:Name="NavScan" Style="{StaticResource NavButton}" GroupName="nav" Content="Smart Scan"/>
-                    <RadioButton x:Name="NavRepair" Style="{StaticResource NavButton}" GroupName="nav" Content="Windows Repair"/>
-                    <RadioButton x:Name="NavCleanup" Style="{StaticResource NavButton}" GroupName="nav" Content="Junk Cleanup"/>
-                    <RadioButton x:Name="NavNetwork" Style="{StaticResource NavButton}" GroupName="nav" Content="Network"/>
-                    <RadioButton x:Name="NavProcesses" Style="{StaticResource NavButton}" GroupName="nav" Content="Process Manager"/>
-                    <RadioButton x:Name="NavStartup" Style="{StaticResource NavButton}" GroupName="nav" Content="Startup Manager"/>
-                    <RadioButton x:Name="NavApps" Style="{StaticResource NavButton}" GroupName="nav" Content="Installed Apps"/>
-                    <RadioButton x:Name="NavHardware" Style="{StaticResource NavButton}" GroupName="nav" Content="Hardware"/>
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
+                    <TextBox x:Name="NavSearch" Style="{StaticResource SearchBox}" FontSize="12.5" Padding="30,6,8,6" TextChanged="OnNavSearch" KeyDown="OnNavSearchKey" ToolTip="Find a tool (Ctrl+K)"/>
+                    <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Muted}" Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                    <TextBlock x:Name="NavSearchHint" Text="Find a tool  (Ctrl+K)" Foreground="{DynamicResource Muted}" FontSize="12.5" Margin="32,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                </Grid>
+                <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="NavPanel">
+                    <RadioButton x:Name="NavOverview" Style="{StaticResource NavButton}" GroupName="nav" IsChecked="True" Tag="&#xE80F;" Content="Overview"/>
+                    <TextBlock Text="SCAN &amp; FIX" Style="{StaticResource NavHeader}"/>
+                    <RadioButton x:Name="NavDeep" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE721;" Content="Deep Scan"/>
+                    <RadioButton x:Name="NavScan" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE9D2;" Content="Smart Scan"/>
+                                        <RadioButton x:Name="NavAiLab" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE9D2;" Content="AI Performance Lab"/>
+                    <RadioButton x:Name="NavRepair" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE90F;" Content="Windows Repair"/>
+                    <TextBlock Text="OPTIMIZE" Style="{StaticResource NavHeader}"/>
+                    <RadioButton x:Name="NavOptimize" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE945;" Content="Optimize PC"/>
+                    <RadioButton x:Name="NavCleanup" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE74D;" Content="Junk Cleanup"/>
+                    <RadioButton x:Name="NavPerformance" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE9D2;" Content="Performance Center"/>
+                    <RadioButton x:Name="NavStartup" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE7E8;" Content="Startup Manager"/>
+                    <RadioButton x:Name="NavFiles" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE8B7;" Content="Large &amp; Duplicate Files"/>
+                    <RadioButton x:Name="NavUpdates" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE895;" Content="Software Updates"/>
+                    <TextBlock Text="PROTECT" Style="{StaticResource NavHeader}"/>
+                    <RadioButton x:Name="NavSecurity" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xEA18;" Content="Security Center"/>
+                    <RadioButton x:Name="NavThreat" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE7BA;" Content="Threat Check"/>
+                    <RadioButton x:Name="NavGuard" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xEA18;" Content="AI Security Guard"/>
+                    <RadioButton x:Name="NavShred" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE74D;" Content="File Shredder"/>
+                    <TextBlock Text="SYSTEM INFO" Style="{StaticResource NavHeader}"/>
+                    <RadioButton x:Name="NavTasks" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE9F9;" Content="Task Center"/>
+                    <RadioButton x:Name="NavProcesses" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE9F9;" Content="Process Manager"/>
+                    <RadioButton x:Name="NavApps" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE71D;" Content="Installed Apps"/>
+                    <RadioButton x:Name="NavHardware" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE770;" Content="Hardware"/>
+                    <RadioButton x:Name="NavNetwork" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE774;" Content="Network"/>
+                    <TextBlock Text="ASSISTANT" Style="{StaticResource NavHeader}"/>
+                    <RadioButton x:Name="NavDoctor" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE8BD;" Content="AI Doctor"/>
+                    <RadioButton x:Name="NavAssistant" Style="{StaticResource NavButton}" GroupName="nav" Tag="&#xE8BD;" Content="NILCE AI Assistant"/>
                 </StackPanel></ScrollViewer>
             </DockPanel>
         </Border>
@@ -61,60 +87,69 @@
                       Visibility="{Binding IsChecked, ElementName=NavOverview, Converter={StaticResource BoolVis}}">
             <StackPanel>
                 <DockPanel Margin="0,0,0,16">
-                    <Button DockPanel.Dock="Right" Content="Run Smart Scan" Style="{StaticResource PrimaryButton}" Click="OnScanFromOverview" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                    <Button ctl:Icon.Glyph="&#xE721;" DockPanel.Dock="Right" Content="Run Smart Scan" Style="{StaticResource PrimaryButton}" Click="OnScanFromOverview" VerticalAlignment="Center" Margin="0,0,14,0"/>
                     <StackPanel>
-                        <TextBlock Text="Overview" FontSize="28" FontWeight="SemiBold"/>
-                        <TextBlock Foreground="{StaticResource Muted}">
+                        <TextBlock Text="OVERVIEW" Style="{StaticResource PageTitle}"/>
+                        <TextBlock Foreground="{DynamicResource Muted}">
                             <Run Text="Last scan: "/><Run Text="{Binding LastScanText, Mode=OneWay}"/>
                             <Run Text="   Uptime: "/><Run Text="{Binding UptimeText, Mode=OneWay}"/>
                         </TextBlock>
                     </StackPanel>
                 </DockPanel>
 
+                <Border Style="{StaticResource Card}" Margin="0,0,0,2">
+                  <StackPanel>
+                    <TextBlock Text="{Binding NextStepText}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Margin="2,0,0,12"/>
+                    <UniformGrid Columns="2">
+                        <Button ctl:Icon.Glyph="&#xE721;" Content="DEEP SCAN: find and fix every problem" Style="{StaticResource PrimaryButton}" Click="OnDeepScanFromOverview" Height="64" FontSize="14.5" Margin="0,0,8,0"/>
+                        <Button ctl:Icon.Glyph="&#xEDA2;" Content="OPTIMIZE PC: CPU, RAM, disks, system" Style="{StaticResource PrimaryButton}" Click="OnOptimizeFromOverview" Height="64" FontSize="14.5" Margin="8,0,0,0"/>
+                    </UniformGrid>
+                  </StackPanel>
+                </Border>
                 <UniformGrid Columns="2">
                     <Border Style="{StaticResource Card}">
-                        <StackPanel Orientation="Horizontal">
-                            <c:CircularGauge Width="190" Height="190" Value="{Binding Health}" Caption="System health" Accent="{StaticResource Emerald}" Animate="{Binding AnimationsEnabled}"/>
-                            <StackPanel Margin="18,0,0,0" VerticalAlignment="Center" MaxWidth="190">
+                        <DockPanel>
+                            <c:CircularGauge DockPanel.Dock="Left" Width="150" Height="150" Value="{Binding Health}" Caption="System health" Accent="{DynamicResource Emerald}" Animate="{Binding AnimationsEnabled}"/>
+                            <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="Health score" FontSize="18" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding HealthNote}" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,6,0,0"/>
+                                <TextBlock Text="{Binding HealthNote}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,6,0,0"/>
                             </StackPanel>
-                        </StackPanel>
+                        </DockPanel>
                     </Border>
                     <Border Style="{StaticResource Card}">
-                        <StackPanel Orientation="Horizontal">
-                            <c:CircularGauge Width="190" Height="190" Value="{Binding Performance}" Caption="Performance" Accent="{StaticResource Cobalt}" Animate="{Binding AnimationsEnabled}"/>
-                            <StackPanel Margin="18,0,0,0" VerticalAlignment="Center" MaxWidth="190">
+                        <DockPanel>
+                            <c:CircularGauge DockPanel.Dock="Left" Width="150" Height="150" Value="{Binding Performance}" Caption="Performance" Accent="{DynamicResource Cobalt}" Animate="{Binding AnimationsEnabled}"/>
+                            <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="Performance score" FontSize="18" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding PerfNote}" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,6,0,0"/>
+                                <TextBlock Text="{Binding PerfNote}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,6,0,0"/>
                             </StackPanel>
-                        </StackPanel>
+                        </DockPanel>
                     </Border>
                 </UniformGrid>
 
                 <UniformGrid Columns="4">
                     <Border Style="{StaticResource Card}"><StackPanel>
                         <TextBlock Text="CPU" Style="{StaticResource TileTitle}"/>
-                        <c:CircularGauge Width="110" Height="110" Value="{Binding Cpu}" Unit="%" Accent="{StaticResource Lotus}" Animate="{Binding AnimationsEnabled}"/>
-                        <TextBlock Text="{Binding CpuText}" Style="{StaticResource TileValue}" FontSize="11" Foreground="{StaticResource Muted}"/></StackPanel></Border>
+                        <c:CircularGauge Width="110" Height="110" Value="{Binding Cpu}" Unit="%" Accent="{DynamicResource Lotus}" Animate="{Binding AnimationsEnabled}"/>
+                        <TextBlock Text="{Binding CpuText}" Style="{StaticResource TileValue}" FontSize="11" Foreground="{DynamicResource Muted}"/></StackPanel></Border>
                     <Border Style="{StaticResource Card}"><StackPanel>
                         <TextBlock Text="Memory" Style="{StaticResource TileTitle}"/>
-                        <c:CircularGauge Width="110" Height="110" Value="{Binding Ram}" Unit="%" Accent="{StaticResource Violet}" Animate="{Binding AnimationsEnabled}"/>
-                        <TextBlock Text="{Binding RamText}" Style="{StaticResource TileValue}" FontSize="11" Foreground="{StaticResource Muted}"/></StackPanel></Border>
+                        <c:CircularGauge Width="110" Height="110" Value="{Binding Ram}" Unit="%" Accent="{DynamicResource Violet}" Animate="{Binding AnimationsEnabled}"/>
+                        <TextBlock Text="{Binding RamText}" Style="{StaticResource TileValue}" FontSize="11" Foreground="{DynamicResource Muted}"/></StackPanel></Border>
                     <Border Style="{StaticResource Card}"><StackPanel>
                         <TextBlock Text="GPU" Style="{StaticResource TileTitle}"/>
-                        <c:CircularGauge Width="110" Height="110" Value="{Binding Gpu}" Unit="%" Accent="{StaticResource Cobalt}" Animate="{Binding AnimationsEnabled}"/>
-                        <TextBlock Text="{Binding GpuText}" Style="{StaticResource TileValue}" FontSize="11" Foreground="{StaticResource Muted}"/></StackPanel></Border>
+                        <c:CircularGauge Width="110" Height="110" Value="{Binding Gpu}" Unit="%" Accent="{DynamicResource Cobalt}" Animate="{Binding AnimationsEnabled}"/>
+                        <TextBlock Text="{Binding GpuText}" Style="{StaticResource TileValue}" FontSize="11" Foreground="{DynamicResource Muted}"/></StackPanel></Border>
                     <Border Style="{StaticResource Card}"><StackPanel>
                         <TextBlock Text="System drive used" Style="{StaticResource TileTitle}"/>
-                        <c:CircularGauge Width="110" Height="110" Value="{Binding DiskUsed}" Unit="%" Accent="{StaticResource Amber}" Animate="{Binding AnimationsEnabled}"/>
-                        <TextBlock Text="{Binding DiskText}" Style="{StaticResource TileValue}" FontSize="11" Foreground="{StaticResource Muted}"/></StackPanel></Border>
+                        <c:CircularGauge Width="110" Height="110" Value="{Binding DiskUsed}" Unit="%" Accent="{DynamicResource Amber}" Animate="{Binding AnimationsEnabled}"/>
+                        <TextBlock Text="{Binding DiskText}" Style="{StaticResource TileValue}" FontSize="11" Foreground="{DynamicResource Muted}"/></StackPanel></Border>
                 </UniformGrid>
 
                 <UniformGrid Columns="3">
                     <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="NETWORK" Style="{StaticResource TileTitle}"/>
                         <TextBlock Text="{Binding NetText}" Style="{StaticResource TileValue}"/>
-                        <TextBlock Text="{Binding InternetText}" Style="{StaticResource TileValue}" Foreground="{StaticResource Muted}"/></StackPanel></Border>
+                        <TextBlock Text="{Binding InternetText}" Style="{StaticResource TileValue}" Foreground="{DynamicResource Muted}"/></StackPanel></Border>
                     <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="SECURITY (MICROSOFT DEFENDER)" Style="{StaticResource TileTitle}"/>
                         <TextBlock Text="{Binding DefenderText}" Style="{StaticResource TileValue}"/></StackPanel></Border>
                     <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="CPU TEMPERATURE" Style="{StaticResource TileTitle}"/>
@@ -136,22 +171,22 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <TextBlock Text="Smart Scan" FontSize="28" FontWeight="SemiBold"/>
+            <TextBlock Text="SMART SCAN" Style="{StaticResource PageTitle}"/>
             <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,14,0,14">
                 <StackPanel>
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelScanCommand}" Margin="0,0,10,0"/>
+                            <Button ctl:Icon.Glyph="&#xE711;" Content="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelScanCommand}" Margin="0,0,10,0"/>
                             <Button Content="Open last report" Style="{StaticResource SecondaryButton}" Command="{Binding OpenReportCommand}" Margin="0,0,10,0"/>
-                            <Button Content="Start Quick Scan" Style="{StaticResource PrimaryButton}" Command="{Binding StartScanCommand}"/>
+                            <Button ctl:Icon.Glyph="&#xE721;" Content="Start Quick Scan" Style="{StaticResource PrimaryButton}" Command="{Binding StartScanCommand}"/>
                         </StackPanel>
                         <StackPanel>
                             <TextBlock Text="{Binding ScanOperation}" FontSize="16" FontWeight="SemiBold"/>
-                            <TextBlock Text="{Binding ScanElapsed}" Foreground="{StaticResource Muted}"/>
+                            <TextBlock Text="{Binding ScanElapsed}" Foreground="{DynamicResource Muted}"/>
                         </StackPanel>
                     </DockPanel>
-                    <ProgressBar Value="{Binding ScanPercent, Mode=OneWay}" Maximum="100" Height="10" Margin="0,14,0,8" Foreground="{StaticResource Cobalt}" Background="{StaticResource TrackBrush}" BorderThickness="0"/>
-                    <TextBlock Text="{Binding ScanSummary}" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                    <ProgressBar Value="{Binding ScanPercent, Mode=OneWay}" Maximum="100" Height="10" Margin="0,14,0,8" Foreground="{DynamicResource Cobalt}" Background="{DynamicResource TrackBrush}" BorderThickness="0"/>
+                    <TextBlock Text="{Binding ScanSummary}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
             <ListBox Grid.Row="2" ItemsSource="{Binding Findings}" Background="Transparent" BorderThickness="0"
@@ -166,7 +201,7 @@
                 </ListBox.ItemContainerStyle>
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="{StaticResource CardBg}" CornerRadius="10" Padding="14,10" Margin="0,0,0,8" BorderThickness="4,0,0,0"
+                        <Border Background="{DynamicResource CardBg}" CornerRadius="2" Padding="14,10" Margin="0,0,0,8" BorderThickness="4,0,0,0"
                                 BorderBrush="{Binding Severity, Converter={StaticResource SevBrush}}">
                             <StackPanel>
                                 <DockPanel>
@@ -174,8 +209,8 @@
                                                Foreground="{Binding Severity, Converter={StaticResource SevBrush}}" FontWeight="SemiBold" FontSize="12" Margin="12,2,0,0"/>
                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                 </DockPanel>
-                                <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                <TextBlock Text="{Binding Recommendation}" Foreground="{StaticResource Lotus}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                <TextBlock Text="{Binding Recommendation}" Foreground="{DynamicResource Lotus}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                             </StackPanel>
                         </Border>
                     </DataTemplate>
@@ -189,5 +224,70 @@
         <views:StartupView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavStartup, Converter={StaticResource BoolVis}}"/>
         <views:AppsView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavApps, Converter={StaticResource BoolVis}}"/>
         <views:HardwareView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavHardware, Converter={StaticResource BoolVis}}"/>
+        <views:DeepScanView x:Name="DeepScan" Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavDeep, Converter={StaticResource BoolVis}}"/>
+        <views:OptimizeView x:Name="Optimize" Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavOptimize, Converter={StaticResource BoolVis}}"/>
+        <views:FilesView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavFiles, Converter={StaticResource BoolVis}}"/>
+        <views:PerformanceView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavPerformance, Converter={StaticResource BoolVis}}"/>
+        <views:SecurityView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavSecurity, Converter={StaticResource BoolVis}}"/>
+        <views:ThreatCheckView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavThreat, Converter={StaticResource BoolVis}}"/>
+        <views:AiLabView x:Name="AiLab" Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavAiLab, Converter={StaticResource BoolVis}}"/>
+        <views:UpdatesView x:Name="Updates" Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavUpdates, Converter={StaticResource BoolVis}}"/>
+        <views:ShredderView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavShred, Converter={StaticResource BoolVis}}"/>
+        <views:TasksView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavTasks, Converter={StaticResource BoolVis}}"/>
+        <views:AiGuardView x:Name="AiGuard" Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavGuard, Converter={StaticResource BoolVis}}"/>
+        <views:AiDoctorView x:Name="AiDoctor" Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavDoctor, Converter={StaticResource BoolVis}}"/>
+        <views:AssistantView Grid.Column="1" Visibility="{Binding IsChecked, ElementName=NavAssistant, Converter={StaticResource BoolVis}}"/>
+        <!-- First-run intro: full hero panel -->
+        <Grid x:Name="Welcome" Grid.ColumnSpan="2" Background="#050705" Visibility="Collapsed" Panel.ZIndex="50">
+            <Image x:Name="WelcomeHero" Source="Assets/hero.jpg" Stretch="UniformToFill" HorizontalAlignment="Right" RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin="0.5,0.5"/>
+            <Ellipse x:Name="WelcomeGlow" Width="560" Height="560" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,110,0" IsHitTestVisible="False" Opacity="0.55">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#5566D100" Offset="0"/>
+                        <GradientStop Color="#0066D100" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+            <Border x:Name="WelcomeScanLine" Height="2" VerticalAlignment="Top" IsHitTestVisible="False" Opacity="0.4">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#0066D100" Offset="0"/>
+                        <GradientStop Color="#FF66D100" Offset="0.5"/>
+                        <GradientStop Color="#0066D100" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <StackPanel x:Name="WelcomeContent" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="64,0,0,0" MaxWidth="620">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="Assets/nilce-logo.png" Width="44" Height="44"/>
+                    <TextBlock Text="NILCE PROFESSIONAL" Foreground="#66D100" FontFamily="{StaticResource HeadFont}" FontSize="17" FontWeight="Normal" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                </StackPanel>
+                <TextBlock Margin="0,22,0,0" FontFamily="{StaticResource DisplayFont}" FontSize="76" FontWeight="Normal" LineHeight="70" Foreground="#F5F5F5">
+                    <Run Text="RENEW."/><LineBreak/><Run Text="PROTECT."/><LineBreak/><Run Text="PERFORM." Foreground="#66D100"/>
+                </TextBlock>
+                <TextBlock Margin="0,18,0,0" FontSize="16" TextWrapping="Wrap" Foreground="#D0D0D0" LineHeight="23"
+                           Text="The free, open-source PC toolbox that finds every problem, proposes the repair and proves the result."/>
+                <TextBlock Margin="0,6,0,0" FontSize="13.5" TextWrapping="Wrap" Foreground="#A3A3A3" LineHeight="20"
+                           Text="La caja de herramientas gratuita y de código abierto que encuentra cada problema, propone la reparación y demuestra el resultado."/>
+                <UniformGrid Columns="3" Margin="0,26,0,0">
+                    <StackPanel Margin="0,0,14,0"><Border Height="3" Background="#66D100" Margin="0,0,0,8"/><TextBlock Text="DEEP SCAN" FontFamily="{StaticResource HeadFont}" FontSize="15" FontWeight="Normal" Foreground="#F5F5F5"/><TextBlock Text="Disk, memory, system and malware checks, a repair for each problem" TextWrapping="Wrap" FontSize="12" Foreground="#A3A3A3" Margin="0,4,0,0"/></StackPanel>
+                    <StackPanel Margin="0,0,14,0"><Border Height="3" Background="#66D100" Margin="0,0,0,8"/><TextBlock Text="OPTIMIZE" FontFamily="{StaticResource HeadFont}" FontSize="15" FontWeight="Normal" Foreground="#F5F5F5"/><TextBlock Text="CPU, RAM, disks and system, measured before and after" TextWrapping="Wrap" FontSize="12" Foreground="#A3A3A3" Margin="0,4,0,0"/></StackPanel>
+                    <StackPanel><Border Height="3" Background="#66D100" Margin="0,0,0,8"/><TextBlock Text="AI ADVISOR" FontFamily="{StaticResource HeadFont}" FontSize="15" FontWeight="Normal" Foreground="#F5F5F5"/><TextBlock Text="Advice and answers from real measurements, works offline" TextWrapping="Wrap" FontSize="12" Foreground="#A3A3A3" Margin="0,4,0,0"/></StackPanel>
+                </UniformGrid>
+                <StackPanel Orientation="Horizontal" Margin="0,30,0,0">
+                    <Button ctl:Icon.Glyph="&#xE721;" x:Name="WelcomeStartBtn" Content="START DEEP SCAN / INICIAR" Style="{StaticResource PrimaryButton}" Click="OnWelcomeScan" Padding="26,13" Margin="0,0,12,0">
+                        <Button.Effect><DropShadowEffect Color="#66D100" BlurRadius="8" ShadowDepth="0" Opacity="0.6"/></Button.Effect>
+                    </Button>
+                    <Button Content="EXPLORE / EXPLORAR" Style="{StaticResource SecondaryButton}" Click="OnWelcomeClose" Padding="22,13" Foreground="#F5F5F5" BorderBrush="#8A8A8A"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                    <TextBlock Text="THEME / TEMA" Foreground="#8A8A8A" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <Button Content="DARK" Style="{StaticResource SecondaryButton}" Click="OnWelcomeDark" Padding="12,5" FontSize="11.5" Foreground="#F5F5F5" BorderBrush="#6E6E6E" Margin="0,0,6,0"/>
+                    <Button Content="LIGHT" Style="{StaticResource SecondaryButton}" Click="OnWelcomeLight" Padding="12,5" FontSize="11.5" Foreground="#F5F5F5" BorderBrush="#6E6E6E"/>
+                </StackPanel>
+                <TextBlock Margin="0,22,0,0" FontSize="11" TextWrapping="Wrap" Foreground="#7A7A7A"
+                           Text="Free and open source (MIT). Not an antivirus: malware verdicts come from Microsoft Defender. Nothing changes without your confirmation."/>
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>
